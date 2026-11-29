@@ -19,13 +19,18 @@
    weigh 73KB each as WOFF2. Trimmed to the ranges this page can actually
    produce they are 21KB, so the whole family costs less than Graphik and
    Tiempos did together. Nothing here falls through the way the Tiempos trial
-   cut does — the subset covers every character on the page. */
+   cut does — the subset covers every character on the page.
+
+   Aktiv and Tiempos hold their text back rather than swapping (font-display:
+   block): the page preloads them, so the wait is a few frames, where a swap
+   showed the stand-in serif and sans for a beat first, most visibly in
+   Safari. Graphik only fills in odd glyphs, so it can keep swapping. */
 @font-face {
   font-family: "Aktiv Grotesk";
   src: url("/fonts/AktivGrotesk-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -33,7 +38,7 @@
   src: url("/fonts/AktivGrotesk-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -41,7 +46,7 @@
   src: url("/fonts/AktivGrotesk-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -87,7 +92,7 @@
   src: url("/fonts/TiemposHeadline-Semibold.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 
