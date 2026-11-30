@@ -758,7 +758,9 @@ export default function Reel() {
         background: STAGE.splash,
         width: "100vw",
         marginLeft: "calc(50% - 50vw)",
-        marginTop: "clamp(40px, 7vh, 80px)",
+        // The section above it already leaves the room; the reel sits right
+        // under the page's intro.
+        marginTop: 0,
       }}
     >
       <div ref={reg("stage")} style={{ position: "absolute", inset: 0 }} />

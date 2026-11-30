@@ -284,9 +284,8 @@ export const SARAH: PersonaSheet = {
 };
 
 export const HERO = {
-  title: "A Tale of Two Users",
   intro:
-    "We built a swipe to work app in Miami. I worked on the brand, the app… and everything in between. It's the project I think about first when I talk about my work.",
+    "We built a swipe to work app in Miami. I worked on the design, the development, the marketing, the brand, and everything in between.",
 };
 
 export const SECTIONS: Section[] = [
@@ -300,7 +299,6 @@ export const SECTIONS: Section[] = [
     blocks: [
       { kind: "reveal" },
       { kind: "phone-wall" },
-      { kind: "wordmark-spec" },
       {
         kind: "image",
         src: "/fortuna/brand/billboard-hired-couch.webp",

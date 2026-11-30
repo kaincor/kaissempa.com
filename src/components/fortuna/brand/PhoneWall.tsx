@@ -86,7 +86,7 @@ export default function PhoneWall() {
       className="f-phone-wall"
       role="img"
       aria-label="Eight Fortuna phones in four staggered columns: the employer's applicants with their fit badges, the job seeker's applications, a video resume playing, the job seeker's home screen with a card being swiped, Get hired from your couch, a phone's home screen with the Fortuna icon, the onboarding screens swiping through, and the green splash."
-      style={{ width: "100vw", marginLeft: "calc(50% - 50vw)", marginTop: 0, marginBottom: 0, position: "relative", overflow: "hidden" }}
+      style={{ width: "100vw", marginLeft: "calc(50% - 50vw)", marginTop: 0, marginBottom: "clamp(28px, 5vw, 56px)", position: "relative", overflow: "hidden" }}
     >
       <div className="f-phone-wall-stage" aria-hidden="true">
         {slots.map((s, i) => (

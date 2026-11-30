@@ -8,6 +8,7 @@ import {
   toneIsDark,
 } from "@/components/fortuna/Prose";
 import FadeIn from "@/components/fortuna/QuickFade";
+import WordmarkSpec from "@/components/fortuna/brand/WordmarkSpec";
 
 /** The Fortuna page, given the sections to render: the live cut or the whole draft. */
 export default function FortunaCaseStudy({ sections }: { sections: Section[] }) {
@@ -17,7 +18,7 @@ export default function FortunaCaseStudy({ sections }: { sections: Section[] }) 
           page has a top, not because it is finished. */}
       <header
         style={{
-          padding: "clamp(120px, 22vh, 220px) 0 clamp(48px, 8vh, 96px)",
+          padding: "clamp(120px, 22vh, 220px) 0 clamp(12px, 2vh, 24px)",
         }}
       >
         <div
@@ -29,22 +30,10 @@ export default function FortunaCaseStudy({ sections }: { sections: Section[] }) 
           {/* The page's own entrance, the same one every section below uses:
               each piece on the shared queue, so on load they arrive a beat
               apart from the top down. */}
-          <FadeIn>
-            <h1
-              style={{
-                margin: "0 0 clamp(24px, 3vw, 36px)",
-                fontFamily: "var(--f-display)",
-                fontWeight: 600,
-                fontSize: "clamp(40px, 8vw, 78px)",
-                lineHeight: 1.05,
-                letterSpacing: "-0.015em",
-                textWrap: "balance",
-              }}
-            >
-              {HERO.title}
-              <span style={{ color: "var(--f-green)" }}>.</span>
-            </h1>
-          </FadeIn>
+          {/* The title is the wordmark itself, as its construction sheet,
+              drawing itself in. The heading stays for screen readers. */}
+          <h1 className="sr-only">Fortuna</h1>
+          <WordmarkSpec place="title" />
           <FadeIn>
             <p
               style={{

@@ -95,7 +95,14 @@ const LABELS: { x: number; y: number; text: string[]; align?: "start" | "end"; h
  */
 const PACE = 0.55;
 
-export default function WordmarkSpec() {
+/**
+ * `place` sets the room around it. Under the reel it pulled itself up into
+ * the empty sheet above its top label; as the page's title it sits under the
+ * navigation with the intro close beneath it. Either way the margins allow
+ * for the empty sheet above and below its labels, 24.4 and 24.2 of its 360
+ * units across, so the gaps hold at any width.
+ */
+export default function WordmarkSpec({ place = "inline" }: { place?: "inline" | "title" } = {}) {
   const reduced = useReducedMotion();
   const host = useRef<HTMLDivElement>(null);
   const seen = useInView(host, { once: true, amount: 0.35 });
@@ -129,16 +136,19 @@ export default function WordmarkSpec() {
   return (
     <figure
       className="f-wide"
-      style={{
-        // Half the room it used to leave under the reel: half the margin,
-        // less half the empty sheet above its top label (24.4 of its 360
-        // units across).
-        marginTop: "calc(clamp(2px, 0.75vw, 10px) - var(--f-wide) * 0.0339)",
-        // Half the room it used to leave under its lowest labels: half the
-        // margin, less half the empty sheet beneath them (24.2 of its 360
-        // units across, so it scales with the sheet).
-        marginBottom: "calc(clamp(14px, 2.5vw, 28px) - var(--f-wide) * 0.0336)",
-      }}
+      style={
+        place === "title"
+          ? {
+              marginTop: "calc(clamp(0px, 1vw, 12px) - var(--f-wide) * 0.0679)",
+              marginBottom: "calc(clamp(20px, 3vw, 36px) - var(--f-wide) * 0.0672)",
+            }
+          : {
+              // Half the room it used to leave under the reel and over what
+              // follows: half the margin, less half the empty sheet.
+              marginTop: "calc(clamp(2px, 0.75vw, 10px) - var(--f-wide) * 0.0339)",
+              marginBottom: "calc(clamp(14px, 2.5vw, 28px) - var(--f-wide) * 0.0336)",
+            }
+      }
     >
       <div
         ref={host}

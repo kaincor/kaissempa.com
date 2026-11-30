@@ -8,7 +8,7 @@ import FortunaCaseStudy from "@/components/fortuna/CaseStudy";
 export const viewport: Viewport = { themeColor: mobileThemeColor("#f7f5f0") };
 
 export const metadata: Metadata = {
-  title: "Fortuna — A Tale of Two Users",
+  title: "Fortuna",
   description:
     "A case study in making job seeking feel less like work. Kai Ssempa on designing Fortuna, a swipe-to-work app launched in Miami in 2022.",
 };
