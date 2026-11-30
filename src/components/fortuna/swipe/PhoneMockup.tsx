@@ -24,7 +24,7 @@ const GROW_FROM = 0.9;
  * screen, full size once 90% of it is showing, and back again on the way up.
  * It grows from its base, so whatever sits under it keeps its distance.
  */
-export default function PhoneMockup({ width, grow = false, children }: { width: string; grow?: boolean; children: ReactNode }) {
+export default function PhoneMockup({ width, grow = false, shadow = true, children }: { width: string; grow?: boolean; shadow?: boolean; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(0);
   const reduced = useReducedMotion();
@@ -64,7 +64,7 @@ export default function PhoneMockup({ width, grow = false, children }: { width: 
           visibility: k ? "visible" : "hidden",
         }}
       >
-        <div style={{ position: "absolute", inset: "6px 4px", borderRadius: 60, boxShadow: "0 40px 80px rgba(20, 30, 27, 0.25)" }} />
+        {shadow && <div style={{ position: "absolute", inset: "6px 4px", borderRadius: 60, boxShadow: "0 40px 80px rgba(20, 30, 27, 0.25)" }} />}
         <svg width={PHONE.w} height={PHONE.h} viewBox="0 0 415 837.998" style={{ position: "absolute", left: 0, top: 0 }} aria-hidden="true">
           <path d={PHONE_BODY} fill={FOREST} fillRule="evenodd" clipRule="evenodd" />
         </svg>
@@ -82,9 +82,11 @@ export default function PhoneMockup({ width, grow = false, children }: { width: 
         >
           {children}
         </div>
-        {/* The notch, over the screen. */}
-        <div style={{ position: "absolute", left: 107, top: 18, width: 201, height: 30, borderRadius: "0 0 22px 22px", background: FOREST }}>
-          <div style={{ position: "absolute", left: 77, top: 11, width: 46, height: 5, borderRadius: 3, background: "#26352f" }} />
+        {/* The notch, over the screen. It starts a few units up inside the
+            bezel, so the screen's top edge can't show as a hairline above it
+            when the phone is scaled down. */}
+        <div style={{ position: "absolute", left: 107, top: 14, width: 201, height: 34, borderRadius: "0 0 22px 22px", background: FOREST }}>
+          <div style={{ position: "absolute", left: 77, top: 15, width: 46, height: 5, borderRadius: 3, background: "#26352f" }} />
         </div>
       </div>
     </motion.div>

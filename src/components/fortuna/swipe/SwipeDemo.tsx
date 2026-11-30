@@ -86,7 +86,7 @@ const PLAIN = [
   { s: 1, y: 0 },
 ];
 
-const DEMOS: Record<"spine" | "error" | "comeback", Demo> = {
+const DEMOS: Record<"spine" | "error" | "comeback" | "wall", Demo> = {
   // "Bio Message - Home": apply, dismiss, dismiss, apply.
   spine: {
     deck: [
@@ -107,6 +107,23 @@ const DEMOS: Record<"spine" | "error" | "comeback", Demo> = {
       { s: 295 / 315, y: 3 },
       { s: 275 / 315, y: 8 },
     ],
+    pace: 1,
+  },
+  // For the phone wall: the same deck with the bio done, so there's no
+  // banner, and the cards and buttons higher on the screen, so the buttons
+  // still show where the wall cuts the phone off.
+  wall: {
+    deck: [
+      { job: { ...DINER, photo: "/fortuna/reel/job-waiter-card.webp" }, apply: true },
+      { job: job("Window Cleaner", "Riverside Cleaning Co.", "4.2", "Part Time Job", "Weekdays", "1.7 miles away", "$24", "window-cleaner", "Dave County"), apply: false },
+      { job: job("Pastry Chef", "Little John's Bakery", "4.9", "Full Time Job", "Weekdays", "2.9 miles away", "$27", "pastry-chef", "Dave County"), apply: false },
+      { job: job("Carpenter", "Red Moose Engineering", "3.8", "Part Time Job", "Weekdays", "0.4 miles away", "$32", "carpenter", "Dave County"), apply: true },
+    ],
+    feedback: true,
+    bio: false,
+    cardY: 104,
+    buttonsY: 628,
+    slots: PLAIN,
     pace: 1,
   },
   // "Swiping Error": the bio done, one card at a time, nothing behind it.
@@ -164,9 +181,13 @@ const CARD = { x: 30, w: 315, h: 511 };
 const TOUCH_Y = 304;
 const RED = "#f34545";
 
-type Kind = "spine" | "error" | "comeback";
+type Kind = "spine" | "error" | "comeback" | "wall";
 
-export default function SwipeDemo({ demo = "spine", caption }: { demo?: Kind; caption?: string }) {
+/**
+ * `bare` is the phone alone, filling the width it's given, without the dot
+ * grid or the grow on scroll: for the phone wall, where it's one of many.
+ */
+export default function SwipeDemo({ demo = "spine", caption, bare = false }: { demo?: Kind; caption?: string; bare?: boolean }) {
   const D = DEMOS[demo];
   const reduced = useReducedMotion();
   const host = useRef<HTMLDivElement>(null);
@@ -348,60 +369,66 @@ export default function SwipeDemo({ demo = "spine", caption }: { demo?: Kind; ca
     spine: "The Fortuna app's home screen: job cards swiped right to apply and left to dismiss, one after another.",
     error: "The Fortuna app's home screen: job cards swiped away one after another, with nothing to show whether each was an application or a dismissal.",
     comeback: "The Fortuna app's home screen: every job card dismissed in quick succession until the feed shows All Caught Up.",
+    wall: "The Fortuna app's home screen: job cards swiped right to apply and left to dismiss, one after another.",
   }[demo];
+
+  const phone = (
+    <div ref={host} role="img" aria-label={label}>
+      <PhoneMockup width={bare ? "100%" : "min(300px, 68vw)"} grow={!bare} shadow={!bare}>
+        <AppChrome buttons={false} profileDone={!D.bio} />
+        {D.bio && <BioBanner />}
+        {D.run && <AllCaughtUp set={end} />}
+        {D.deck.map(({ job }, j) => (
+          <div
+            key={`${job.title}-${j}`}
+            ref={(el) => {
+              cards.current[j] = el;
+            }}
+            style={{ position: "absolute", left: CARD.x, top: D.cardY, width: CARD.w, height: CARD.h, transformOrigin: "50% 100%", willChange: "transform" }}
+          >
+            <BigCard job={job}>
+              {D.feedback && (
+                <>
+                  <div ref={(el) => { faces.current[j] = el; }} style={{ position: "absolute", inset: 0, opacity: 0 }} />
+                  <Stamp set={(el) => { yesFaces.current[j] = el; }} word="Apply" mark={<TickIcon size={84} color="#fff" />} />
+                  <Stamp set={(el) => { noFaces.current[j] = el; }} word="Dismiss" mark={<CrossIcon size={84} color="#fff" />} />
+                </>
+              )}
+            </BigCard>
+          </div>
+        ))}
+        <div ref={no} style={{ ...BUTTON, top: D.buttonsY, left: 98, background: "#ff8989" }}>
+          <CrossIcon />
+        </div>
+        <div ref={yes} style={{ ...BUTTON, top: D.buttonsY, left: 214, background: "#ade495" }}>
+          <TickIcon />
+        </div>
+        {/* The touch, as a screen recording shows it. */}
+        <div
+          ref={touch}
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: CARD.x + CARD.w / 2 - 24,
+            top: D.cardY + TOUCH_Y - 24,
+            width: 48,
+            height: 48,
+            borderRadius: "50%",
+            background: "rgba(60, 60, 60, 0.28)",
+            border: "2px solid rgba(255, 255, 255, 0.65)",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
+            zIndex: 10,
+            opacity: 0,
+          }}
+        />
+      </PhoneMockup>
+    </div>
+  );
+  if (bare) return phone;
 
   return (
     <DotField captioned={!!caption}>
-      <div ref={host} role="img" aria-label={label}>
-        <PhoneMockup width="min(300px, 68vw)" grow>
-          <AppChrome buttons={false} profileDone={!D.bio} />
-          {D.bio && <BioBanner />}
-          {D.run && <AllCaughtUp set={end} />}
-          {D.deck.map(({ job }, j) => (
-            <div
-              key={`${job.title}-${j}`}
-              ref={(el) => {
-                cards.current[j] = el;
-              }}
-              style={{ position: "absolute", left: CARD.x, top: D.cardY, width: CARD.w, height: CARD.h, transformOrigin: "50% 100%", willChange: "transform" }}
-            >
-              <BigCard job={job}>
-                {D.feedback && (
-                  <>
-                    <div ref={(el) => { faces.current[j] = el; }} style={{ position: "absolute", inset: 0, opacity: 0 }} />
-                    <Stamp set={(el) => { yesFaces.current[j] = el; }} word="Apply" mark={<TickIcon size={84} color="#fff" />} />
-                    <Stamp set={(el) => { noFaces.current[j] = el; }} word="Dismiss" mark={<CrossIcon size={84} color="#fff" />} />
-                  </>
-                )}
-              </BigCard>
-            </div>
-          ))}
-          <div ref={no} style={{ ...BUTTON, top: D.buttonsY, left: 98, background: "#ff8989" }}>
-            <CrossIcon />
-          </div>
-          <div ref={yes} style={{ ...BUTTON, top: D.buttonsY, left: 214, background: "#ade495" }}>
-            <TickIcon />
-          </div>
-          {/* The touch, as a screen recording shows it. */}
-          <div
-            ref={touch}
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              left: CARD.x + CARD.w / 2 - 24,
-              top: D.cardY + TOUCH_Y - 24,
-              width: 48,
-              height: 48,
-              borderRadius: "50%",
-              background: "rgba(60, 60, 60, 0.28)",
-              border: "2px solid rgba(255, 255, 255, 0.65)",
-              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
-              zIndex: 10,
-              opacity: 0,
-            }}
-          />
-        </PhoneMockup>
-      </div>
+      {phone}
       {caption && (
         // One row of the dot grid below the phone, and up into place with a
         // small bounce once the phone has arrived.

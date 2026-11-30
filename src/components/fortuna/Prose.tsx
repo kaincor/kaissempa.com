@@ -18,6 +18,7 @@ import WideImage from "./WideImage";
 import WordmarkSpec from "./brand/WordmarkSpec";
 import PaletteReel from "./brand/PaletteReel";
 import MarkAndPalette from "./brand/MarkAndPalette";
+import PhoneWall from "./brand/PhoneWall";
 import StoreStrip from "./brand/StoreStrip";
 import SiteSwitch from "./brand/SiteSwitch";
 import FlyerFlip from "./brand/FlyerFlip";
@@ -607,6 +608,7 @@ function ownsEntrance(block: Block) {
     block.kind === "wordmark-spec" ||
     block.kind === "palette-reel" ||
     block.kind === "mark-and-palette" ||
+    block.kind === "phone-wall" ||
     block.kind === "image" ||
     (block.kind === "list" && block.emphasis === true) ||
     (block.kind === "callout" && block.reveal === true)
@@ -723,6 +725,8 @@ function blockNode(
       return <FMarkReel key={i} />;
     case "image":
       return <WideImage key={i} src={block.src} alt={block.alt} width={block.width} height={block.height} />;
+    case "phone-wall":
+      return <PhoneWall key={i} />;
     case "mark-and-palette":
       return <MarkAndPalette key={i} />;
     case "wordmark-spec":

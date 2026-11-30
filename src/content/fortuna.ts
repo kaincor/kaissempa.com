@@ -136,6 +136,8 @@ export type Block =
   | { kind: "palette-reel" }
   /** The f reel and the palette side by side. */
   | { kind: "mark-and-palette" }
+  /** Eight phones in staggered columns, edge to edge: the app at a glance. */
+  | { kind: "phone-wall" }
   /** A still, wide, with its pixel size so the page saves its room. */
   | { kind: "image"; src: string; alt: string; width: number; height: number }
   | { kind: "store-strip" }
@@ -297,6 +299,7 @@ export const SECTIONS: Section[] = [
     reveal: true,
     blocks: [
       { kind: "reveal" },
+      { kind: "phone-wall" },
       { kind: "wordmark-spec" },
       {
         kind: "image",

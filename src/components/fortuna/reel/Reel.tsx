@@ -5,7 +5,7 @@ import { useInView, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppChrome, BigCard, CREAM, FOREST, GREEN, JOBS, MiniCard, ORANGE } from "./cards";
 import { SPLASH_DOTS } from "./dots";
-import { at, between, clamp01, easeIn, easeOut, fall, glide, hop, lerp, mix, place, seg, spring, zoom, type Box } from "./motion";
+import { at, between, clamp01, easeIn, easeInOut, easeOut, fall, glide, lerp, mix, place, seg, spring, zoom, type Box } from "./motion";
 import { PHONE_BODY } from "./phone-shape";
 import { DOT, DOT_BESIDE_F, GLYPHS } from "./wordmark";
 
@@ -631,7 +631,9 @@ export default function Reel() {
         PEOPLE.forEach((p, i) => {
           const s0 = T.webIn + 0.3 + i * 0.1;
           const u = spring(seg(t, s0, s0 + 0.8), 0.5);
-          const bounce = -22 * hop(t / 1.6 + p.phase) * seg(t, s0 + 0.6, s0 + 1.0);
+          // A slow float rather than a hop: one smooth rise and fall every
+          // 4.8 s, a third of a cycle apart from each other, eased in.
+          const bounce = -9 * Math.sin(2 * Math.PI * ((t - s0) / 4.8 + p.phase)) * easeInOut(seg(t, s0 + 0.5, s0 + 1.7));
           const f = away();
           css(`w-p-${i}`, "transform", `translateY(${((1 - u) * -560 + bounce).toFixed(1)}px)${f.tr}`);
           show(`w-p-${i}`, seg(t, s0, s0 + 0.12) * f.o);
@@ -792,7 +794,7 @@ export default function Reel() {
           <Field k="bio-edu" reg={reg} y={224} />
           <Pills k="bio-pill" reg={reg} fills={BIO_FILLS} />
         </FlowPart>
-        <FlowPart k="fmid-fork" reg={reg} src="/fortuna/reel/flow-forklift.webp" x={597} y={226} w={220} h={250} />
+        <FlowPart k="fmid-fork" reg={reg} src="/fortuna/reel/flow-forklift-photo.webp" x={597} y={226} w={220} h={250} />
         <FlowPart k="fmid-cook" reg={reg} src="/fortuna/reel/flow-cook.webp" x={518} y={289.94} w={277.2} h={298.4}>
           <div ref={reg("cook-like")} style={{ position: "absolute", left: 182, top: 34, width: 48, height: 48, borderRadius: "50%", background: GREEN, display: "grid", placeItems: "center", boxShadow: "0 6px 16px rgba(40, 80, 30, 0.3)", opacity: 0 }}>
             <Tick size={26} />
@@ -948,8 +950,8 @@ export default function Reel() {
           </div>
         </div>
         {/* The notch, over the screen. */}
-        <div style={{ position: "absolute", left: 107, top: 18, width: 201, height: 30, borderRadius: "0 0 22px 22px", background: FOREST }}>
-          <div style={{ position: "absolute", left: 77, top: 11, width: 46, height: 5, borderRadius: 3, background: "#26352f" }} />
+        <div style={{ position: "absolute", left: 107, top: 14, width: 201, height: 34, borderRadius: "0 0 22px 22px", background: FOREST }}>
+          <div style={{ position: "absolute", left: 77, top: 15, width: 46, height: 5, borderRadius: 3, background: "#26352f" }} />
         </div>
       </div>
 

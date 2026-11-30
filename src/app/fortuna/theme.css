@@ -405,3 +405,78 @@
     width: 100%;
   }
 }
+
+/* The phone wall: a 2000 x 1125 frame, edge to edge. On a phone the frame is
+   drawn wider than the screen and centred, so the middle columns are seen at
+   a size that reads, and the outer ones run off the sides. */
+.fortuna .f-phone-wall {
+  aspect-ratio: 2000 / 1125;
+}
+.fortuna .f-phone-wall-stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  transform: translateX(-50%);
+}
+@media (max-width: 767px) {
+  .fortuna .f-phone-wall {
+    aspect-ratio: auto;
+    height: calc(190vw * 1125 / 2000);
+  }
+  .fortuna .f-phone-wall-stage {
+    width: 190vw;
+  }
+}
+
+/* The onboarding, on a 12 s loop of three 3 s pages. On each: the touch
+   lands on Next at 2.1 s, the button dips, and from 2.45 s the top of the
+   screen slides on to the next page for 0.6 s while the dots and the
+   button's label swap at the middle of the slide. The strip's fourth panel
+   is the first again, so the jump back to the start can't be seen. */
+@keyframes f-onboard {
+  0%, 20.4% { transform: translateX(0); }
+  25.4%, 45.4% { transform: translateX(-25%); }
+  50.4%, 70.4% { transform: translateX(-50%); }
+  75.4%, 100% { transform: translateX(-75%); }
+}
+@keyframes f-onboard-press {
+  0%, 17.9% { transform: scale(1); }
+  18.8% { transform: scale(0.955); }
+  20.4%, 42.9% { transform: scale(1); }
+  43.8% { transform: scale(0.955); }
+  45.4%, 67.9% { transform: scale(1); }
+  68.8% { transform: scale(0.955); }
+  70.4%, 100% { transform: scale(1); }
+}
+@keyframes f-onboard-touch {
+  0%, 16.7% { opacity: 0; }
+  17.9%, 19.6% { opacity: 1; }
+  20.8%, 41.7% { opacity: 0; }
+  42.9%, 44.6% { opacity: 1; }
+  45.8%, 66.7% { opacity: 0; }
+  67.9%, 69.6% { opacity: 1; }
+  70.8%, 100% { opacity: 0; }
+}
+@keyframes f-onboard-page-1 {
+  0%, 22.6% { opacity: 1; }
+  23.2%, 72.6% { opacity: 0; }
+  73.2%, 100% { opacity: 1; }
+}
+@keyframes f-onboard-page-2 {
+  0%, 22.6% { opacity: 0; }
+  23.2%, 47.6% { opacity: 1; }
+  48.2%, 100% { opacity: 0; }
+}
+@keyframes f-onboard-page-3 {
+  0%, 47.6% { opacity: 0; }
+  48.2%, 72.6% { opacity: 1; }
+  73.2%, 100% { opacity: 0; }
+}
+.fortuna .f-onboard-strip { animation: f-onboard 12s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.fortuna .f-onboard-press { animation: f-onboard-press 12s ease-in-out infinite; }
+.fortuna .f-onboard-touch { animation: f-onboard-touch 12s linear infinite; }
+.fortuna .f-onboard-page-1 { animation: f-onboard-page-1 12s linear infinite; }
+.fortuna .f-onboard-page-2 { animation: f-onboard-page-2 12s linear infinite; }
+.fortuna .f-onboard-page-3 { animation: f-onboard-page-3 12s linear infinite; }
