@@ -165,6 +165,7 @@ export function Band({
   sky,
   full,
   tight,
+  snug,
   ink,
   style,
 }: {
@@ -179,6 +180,8 @@ export function Band({
   full?: boolean;
   /** Close the band right up around its content. */
   tight?: boolean;
+  /** Only a sliver of room at the top: for the band that runs on from the page's intro. */
+  snug?: boolean;
   /** Override the band's running text colour. Numerals follow it. */
   ink?: string;
   style?: CSSProperties;
@@ -205,7 +208,9 @@ export function Band({
         // the band, open at the bottom so the next section is not crowded.
         padding: tight
           ? "clamp(17px, 2.4vh, 31px) 0 clamp(76px, 11vh, 150px)"
-          : "clamp(56px, 9vh, 120px) 0",
+          : snug
+            ? "clamp(20px, 3vh, 36px) 0 clamp(56px, 9vh, 120px)"
+            : "clamp(56px, 9vh, 120px) 0",
         // `svh`, not `vh`: on a phone `vh` is the tallest the viewport ever
         // gets, so a 100vh band is cut off by the address bar until the reader
         // scrolls it away.

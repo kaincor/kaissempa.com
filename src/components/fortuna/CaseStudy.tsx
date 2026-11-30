@@ -58,6 +58,7 @@ export default function FortunaCaseStudy({ sections }: { sections: Section[] }) 
             sky={section.sky}
             full={section.full}
             tight={section.tight}
+            snug={section.snug}
             ink={section.bodyTone ? `var(--f-${section.bodyTone})` : undefined}
           >
             {section.heading ? (() => {

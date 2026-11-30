@@ -46,7 +46,8 @@ import { DOT, DOT_BESIDE_F, GLYPHS } from "./wordmark";
 const LOOP = 18.6;
 
 /** The stage's colour for each scene. */
-const STAGE = { splash: GREEN, flow: ORANGE, web: "#6f8b81" };
+// The website plays on the page's own cream, so it reads as the page.
+const STAGE = { splash: GREEN, flow: ORANGE, web: "#F7F5F0" };
 
 /** The flow promo's panel, and the website's page. */
 const FLOW_PAPER = "#f2f0eb";
@@ -153,18 +154,19 @@ const T = {
 } as const;
 
 /**
- * The website's headline types the kind of work, four of them. Each word is
- * typed and underlined; all but the last are deleted again. The job cards
- * step along with each new word. `under` is when its underline shows,
+ * The website's headline types the kind of work, one word for each job the
+ * phone shows: the waiter is Hospitality, the forklift driver at Bunnings is
+ * Retail, the barista is Food Service. Each word is typed and underlined;
+ * the first two are deleted again. `under` is when its underline shows,
  * `del` when it goes.
  */
 const SECTORS = [
-  { word: "Hospitality", type: [1.5, 2.2], under: [2.25, 3.0], del: [3.15, 3.5] },
-  { word: "Retail", type: [3.6, 4.0], under: [4.05, 4.8], del: [4.95, 5.2] },
-  { word: "Food Service", type: [5.3, 6.0], under: [6.05, 6.8], del: [6.95, 7.35] },
-  { word: "Healthcare", type: [7.45, 8.1], under: [8.15, 99], del: [99, 99] },
+  { word: "Hospitality", type: [1.0, 1.6], under: [1.65, 2.5], del: [2.6, 2.9] },
+  { word: "Retail", type: [3.0, 3.4], under: [3.45, 5.4], del: [5.55, 5.8] },
+  { word: "Food Service", type: [5.9, 6.6], under: [6.65, 99], del: [99, 99] },
 ] as const;
-const SLOTS = SECTORS.map((s) => s.under[0]);
+/** The job cards step along as each new word starts to type, so the job and its word arrive together. */
+const SLOTS = [SECTORS[1].type[0], SECTORS[2].type[0]];
 
 /** Stage colour changes, each [from, to, start, end]. */
 const STAGE_CHANGES: [string, string, number, number][] = [
@@ -209,11 +211,14 @@ const CONFETTI = Array.from({ length: 22 }, (_, i) => {
   };
 });
 
-/** The website's people: where they sit, how big, the colour of their ring. */
+/**
+ * The website's people: where they sit, how big, the colour of their ring,
+ * and how far out they move when the site spreads to a wide screen.
+ */
 const PEOPLE = [
-  { src: "/fortuna/reel/person-man.webp", x: 152, y: 270, d: 140, ring: GREEN, phase: 0 },
-  { src: "/fortuna/reel/person-woman.webp", x: 1053, y: 612, d: 104, ring: FOREST, phase: 0.33 },
-  { src: "/fortuna/reel/person-chef.webp", x: 1268, y: 166, d: 80, ring: ORANGE, phase: 0.66 },
+  { src: "/fortuna/reel/person-man.webp", x: 152, y: 270, d: 140, ring: GREEN, phase: 0, out: -0.7 },
+  { src: "/fortuna/reel/person-woman.webp", x: 1053, y: 612, d: 104, ring: FOREST, phase: 0.33, out: 0.45 },
+  { src: "/fortuna/reel/person-chef.webp", x: 1268, y: 166, d: 80, ring: ORANGE, phase: 0.66, out: 0.75 },
 ];
 
 /**
@@ -374,6 +379,12 @@ export default function Reel() {
       const splash = fit(415, 838, W * 0.86, H * 0.74, W, H);
       const flow = fit(1360, 695, W * 0.92, H * 0.72, W, H);
       const web = fit(1525, 1487, W * 0.94, H * 0.9, W, H);
+      // The website is fitted to the stage's height, so on a wide screen it
+      // leaves room either side. Rather than sit in the middle of that, it
+      // spreads out to the edges: the logo and Download go out to the
+      // corners, the row of jobs runs from edge to edge, and the people move
+      // out with them. This is how far, each way, in the website's units.
+      const spread = Math.max(0, (W / web.s - 1525) / 2);
 
       // Each new stage colour opens as a circle from the middle, rather than
       // mixing through the muddy colours between two brand colours.
@@ -440,7 +451,7 @@ export default function Reel() {
       {
         const screen: Rect = { x: splash.x + 20 * splash.s, y: splash.y + 18 * splash.s, w: 375 * splash.s, h: 801 * splash.s, r: 44 * splash.s };
         const flowRect: Rect = { x: flow.x, y: flow.y, w: 1360 * flow.s, h: 695 * flow.s, r: 36 * flow.s };
-        const webRect: Rect = { x: web.x + 43 * web.s, y: web.y, w: 1440 * web.s, h: 1369 * web.s, r: 30 * web.s };
+        const webRect: Rect = { x: web.x + (43 - spread) * web.s, y: web.y, w: (1440 + 2 * spread) * web.s, h: 1369 * web.s, r: 30 * web.s };
         const blend = (a: Rect, b: Rect, u: number): Rect => ({
           x: lerp(a.x, b.x, u),
           y: lerp(a.y, b.y, u),
@@ -465,6 +476,13 @@ export default function Reel() {
         css("card", "height", `${Math.max(0, rect.h).toFixed(1)}px`);
         css("card", "borderRadius", `${Math.max(0, rect.r).toFixed(1)}px`);
         css("card", "background", colour);
+        // On the website the card is the page: the same cream as the stage
+        // behind it, and no shadow, so it reads as one surface. The shadow
+        // goes as the phone opens out into the site and comes back as the
+        // site folds into the orange panel.
+        const lifted =
+          t < T.toWeb[1] ? 1 - seg(t, ...T.toWeb) : t < T.toFlow[0] ? 0 : t < T.toSplash[0] ? seg(t, T.toFlow[0], T.toFlow[0] + 0.5) : 1;
+        css("card", "boxShadow", `0 24px 60px rgba(20, 30, 27, ${(0.18 * lifted).toFixed(3)})`);
       }
 
       // ── The flow promo ─────────────────────────────────────────────────
@@ -587,15 +605,15 @@ export default function Reel() {
           const f = fall(u, (n % 2 ? 1 : -1) * 14);
           return { tr: ` translateY(${f.dy.toFixed(1)}px) rotate(${f.rot.toFixed(2)}deg)`, o: f.opacity };
         };
-        const drop = (key: string, d: number, from = -520, bounce = 0.4) => {
+        const drop = (key: string, d: number, from = -520, bounce = 0.4, dx = 0) => {
           const s0 = T.webIn + d;
           const u = spring(seg(t, s0, s0 + 0.75), bounce);
           const f = away();
-          css(key, "transform", `translateY(${((1 - u) * from).toFixed(1)}px)${f.tr}`);
+          css(key, "transform", `translate(${dx.toFixed(1)}px, ${((1 - u) * from).toFixed(1)}px)${f.tr}`);
           show(key, seg(t, s0, s0 + 0.12) * f.o);
         };
         drop("w-nav", 0.05);
-        drop("w-dl", 0.1);
+        drop("w-dl", 0.1, -520, 0.4, spread);
         drop("w-h1", 0.18);
         drop("w-h2", 0.26);
         drop("w-h3", 0.34);
@@ -635,15 +653,22 @@ export default function Reel() {
           // 4.8 s, a third of a cycle apart from each other, eased in.
           const bounce = -9 * Math.sin(2 * Math.PI * ((t - s0) / 4.8 + p.phase)) * easeInOut(seg(t, s0 + 0.5, s0 + 1.7));
           const f = away();
-          css(`w-p-${i}`, "transform", `translateY(${((1 - u) * -560 + bounce).toFixed(1)}px)${f.tr}`);
+          css(`w-p-${i}`, "transform", `translate(${(spread * p.out).toFixed(1)}px, ${((1 - u) * -560 + bounce).toFixed(1)}px)${f.tr}`);
           show(`w-p-${i}`, seg(t, s0, s0 + 0.12) * f.o);
         });
         const f = away();
+        // The row's clip widens with the spread, so the cards still slide in
+        // and out at the screen's edges rather than the old frame's.
+        css("w-row", "left", `${(-spread).toFixed(1)}px`);
+        css("w-row", "width", `${(1525 + 2 * spread).toFixed(1)}px`);
         for (let j = 0; j < 10; j++) {
           const q = ((((j - moved + 1) % 10) + 10) % 10) - 1;
           const s0 = T.webIn + 0.55 + Math.max(0, Math.min(5, q + 1)) * 0.06;
           const u = spring(seg(t, s0, s0 + 0.8), 0.4);
-          css(`w-c-${j}`, "transform", `translate(${slotX(q).toFixed(1)}px, ${(15 + (1 - u) * -700).toFixed(1)}px)${f.tr}`);
+          // Spread with the page: the slots either side of the phone move
+          // out in proportion, the end ones to the edges.
+          const out = spread * Math.max(-1.5, Math.min(1.5, (q - 2) / 2));
+          css(`w-c-${j}`, "transform", `translate(${(slotX(q) + out + spread).toFixed(1)}px, ${(15 + (1 - u) * -700).toFixed(1)}px)${f.tr}`);
           show(`w-c-${j}`, q < 5.2 ? seg(t, s0, s0 + 0.12) * f.o : 0);
         }
       }
@@ -652,7 +677,7 @@ export default function Reel() {
       {
         const splashMark: Box = { ...at(splash, 104, 364), s: splash.s };
         const flowMark: Box = { ...at(flow, 1280, 32), s: flow.s * 0.9768 };
-        const webMark: Box = { ...at(web, 107, 49), s: (web.s * 131.22) / 206 };
+        const webMark: Box = { ...at(web, 107 - spread, 49), s: (web.s * 131.22) / 206 };
         let box = splashMark;
         let colour = GREEN;
         let dot = 0;
@@ -767,7 +792,7 @@ export default function Reel() {
       <div ref={reg("wipe")} style={{ position: "absolute", inset: 0 }} />
 
       {/* ── The morphing card ── */}
-      <div ref={reg("card")} style={{ ...abs, boxShadow: "0 24px 60px rgba(20, 30, 27, 0.18)" }} />
+      <div ref={reg("card")} style={abs} />
 
       {/* ── The flow promo, 1360 x 695 ── */}
       <div ref={reg("flow")} style={{ ...abs, width: 1360, height: 695, opacity: 0 }}>
@@ -916,7 +941,7 @@ export default function Reel() {
         {/* The reel's window: cards slide in at one edge of the page and out at
             the other, like a slot machine's, rather than hanging off either
             side waiting their turn. */}
-        <div style={{ position: "absolute", left: 0, top: 790, width: 1525, height: 380, overflow: "hidden" }}>
+        <div ref={reg("w-row")} style={{ position: "absolute", left: 0, top: 790, width: 1525, height: 380, overflow: "hidden" }}>
           {Array.from({ length: 10 }, (_, j) => (
             <div key={j} ref={reg(`w-c-${j}`)} style={{ position: "absolute", left: 0, top: 0, opacity: 0 }}>
               <MiniCard job={JOBS[j % 5]} />

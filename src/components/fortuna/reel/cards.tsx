@@ -28,11 +28,15 @@ export type Job = {
   photo: string;
 };
 
-/** The five on the website's reel, in the order they sit across it. */
+/**
+ * The five on the website's reel, in the order they sit across it. The
+ * phone opens on the third and steps on twice: waiter, forklift driver,
+ * barista, one for each word the headline types.
+ */
 export const JOBS: Job[] = [
   { title: "Printer", place: "Construction", rating: "4.6", hours: "Part Time Job", days: "Nights", area: "Dave County", distance: "1.2 miles away", pay: "$21", photo: "/fortuna/reel/job-printer.webp" },
-  { title: "Waiter", place: "Mary's Bugers", rating: "4.7", hours: "Part Time Job", days: "Nights", area: "Dave County", distance: "1.2 miles away", pay: "$21", photo: "/fortuna/reel/job-waiter.webp" },
   { title: "Carpenter", place: "Red Moose Engineering", rating: "4.8", hours: "Part Time Job", days: "Weekends", area: "Dave County", distance: "3.5 miles away", pay: "$32", photo: "/fortuna/reel/job-carpenter.webp" },
+  { title: "Waiter", place: "Mary's Bugers", rating: "4.7", hours: "Part Time Job", days: "Nights", area: "Dave County", distance: "1.2 miles away", pay: "$21", photo: "/fortuna/reel/job-waiter.webp" },
   { title: "Forklift Driver", place: "Bunnings Warehouse", rating: "4.5", hours: "Part Time Job", days: "Nights", area: "Dave County", distance: "1.2 miles away", pay: "$21", photo: "/fortuna/reel/job-forklift.webp" },
   { title: "Barista", place: "Cafe & Co", rating: "4.9", hours: "Part Time Job", days: "Nights", area: "Dave County", distance: "1.2 miles away", pay: "$21", photo: "/fortuna/reel/job-barista.webp" },
 ];

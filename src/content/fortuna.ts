@@ -198,6 +198,8 @@ export type Section = {
   bodyTone?: BrandColor;
   /** Close the band right up around its content. */
   tight?: boolean;
+  /** Only a sliver of room at the top, running on from the page's intro. */
+  snug?: boolean;
   blocks: Block[];
 };
 
@@ -294,6 +296,7 @@ export const SECTIONS: Section[] = [
     // front, before the narrative asks the reader for their attention.
     id: "overview",
     tone: "cream",
+    snug: true,
     align: "center",
     reveal: true,
     blocks: [
