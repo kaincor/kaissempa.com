@@ -18,7 +18,7 @@ export default function FortunaCaseStudy({ sections }: { sections: Section[] }) 
           page has a top, not because it is finished. */}
       <header
         style={{
-          padding: "clamp(120px, 22vh, 220px) 0 clamp(12px, 2vh, 24px)",
+          padding: "clamp(84px, 12vh, 128px) 0 clamp(12px, 2vh, 24px)",
         }}
       >
         <div
