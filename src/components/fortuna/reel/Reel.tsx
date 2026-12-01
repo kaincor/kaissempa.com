@@ -168,6 +168,9 @@ const SECTORS = [
 /** The job cards step along as each new word starts to type, so the job and its word arrive together. */
 const SLOTS = [SECTORS[1].type[0], SECTORS[2].type[0]];
 
+/** Where the reel opens: the website settled, the first word typed. */
+const OPEN_AT = 1.95;
+
 /** Stage colour changes, each [from, to, start, end]. */
 const STAGE_CHANGES: [string, string, number, number][] = [
   [STAGE.splash, STAGE.web, 0.02, 0.55],
@@ -321,7 +324,11 @@ export default function Reel() {
   const [size, setSize] = useState({ W: 1200, H: 800 });
   const els = useRef<Record<string, El>>({});
   const last = useRef<Record<string, string>>({});
-  const clock = useRef(0);
+  // The reel opens on the website already in place, "Hospitality" typed
+  // under the headline, rather than on the splash: the loop is picked up a
+  // little way in, once everything has dropped onto the page. The splash
+  // still comes round at the end of each pass, into the website again.
+  const clock = useRef(OPEN_AT);
   const onScreen = useInView(stage, { amount: 0.3 });
 
   const reg = useCallback<Reg>(
@@ -744,9 +751,11 @@ export default function Reel() {
   useEffect(() => {
     if (reduced) {
       draw(2.6);
+      if (stage.current) stage.current.dataset.ready = "";
       return;
     }
     draw(clock.current);
+    if (stage.current) stage.current.dataset.ready = "";
     if (!onScreen) return;
     let raf = 0;
     let prev = performance.now();
@@ -766,6 +775,7 @@ export default function Reel() {
   return (
     <div
       ref={stage}
+      className="f-reel"
       aria-label="Fortuna's website, its three steps, and its splash screen, round and round"
       role="img"
       style={{
@@ -780,7 +790,10 @@ export default function Reel() {
         maxHeight: 980,
         minHeight: 520,
         overflow: "hidden",
-        background: STAGE.splash,
+        // Cream, and its contents hidden, until the first frame is drawn: the
+        // page arrives before the script, and the markup on its own is the
+        // splash, which the reel no longer opens on.
+        background: STAGE.web,
         width: "100vw",
         marginLeft: "calc(50% - 50vw)",
         // The section above it already leaves the room; the reel sits right

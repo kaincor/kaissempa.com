@@ -37,8 +37,9 @@ export default function FortunaCaseStudy({ sections }: { sections: Section[] }) 
           <FadeIn>
             <p
               style={{
-                margin: 0,
+                margin: "0 auto",
                 maxWidth: "var(--f-measure-body)",
+                textAlign: "center",
                 fontFamily: "var(--f-body)",
                 fontSize: "var(--f-body-size)",
                 lineHeight: 1.7,

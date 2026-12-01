@@ -393,6 +393,9 @@
 
 /* The f reel and the palette, side by side under the billboard. */
 .fortuna .f-mark-palette {
+  /* The page's full width, inside the same 16px margins f-wide keeps, rather
+     than stopping at f-wide's 1080. */
+  --f-wide: calc(100vw - 32px);
   display: flex;
   align-items: flex-start;
   gap: clamp(12px, 2vw, 24px);
@@ -480,3 +483,9 @@
 .fortuna .f-onboard-page-1 { animation: f-onboard-page-1 12s linear infinite; }
 .fortuna .f-onboard-page-2 { animation: f-onboard-page-2 12s linear infinite; }
 .fortuna .f-onboard-page-3 { animation: f-onboard-page-3 12s linear infinite; }
+
+/* The reel holds its contents back until its first frame is drawn, so the
+   bare markup (the splash) never shows before the website it opens on. */
+.fortuna .f-reel:not([data-ready]) > * {
+  visibility: hidden;
+}
