@@ -47,6 +47,10 @@
   .specter .sp-window-nav {
     display: none;
   }
+  /* On the laptop the screen is always laid out full size, so it keeps it. */
+  .specter .sp-laptop .sp-window-nav {
+    display: block;
+  }
 }
 
 /* The transcript's words, arriving. */

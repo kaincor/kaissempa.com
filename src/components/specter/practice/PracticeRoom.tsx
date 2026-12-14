@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VoiceDither, type GlowMode } from "@/components/specter/voice-glow";
 import { useMicLevel, type MicStatus } from "@/components/specter/lib/audio/useMicLevel";
 import { persona, practiceScript } from "@/components/specter/lib/data/practice";
@@ -10,8 +10,20 @@ import { Mark } from "@/components/specter/shell/Mark";
 import { DocumentsReady } from "./DocumentsReady";
 import { ScrollReveal } from "@/components/specter/motion/ScrollReveal";
 
-export function PracticeRoom({ className = "flex h-[calc(100dvh-9rem)] min-h-[32rem] flex-col md:h-auto md:min-h-0 md:flex-1" }: { className?: string } = {}) {
+/** In a loop, how long the outcome stays up before the negotiation starts over. */
+const LOOP_REST_MS = 5000;
+
+/**
+ * `loop` turns the room into a showcase: the negotiation plays by itself
+ * from the moment it's first on screen and starts over after the outcome,
+ * with no intro, no note about the documents, no buttons, and no keys.
+ */
+export function PracticeRoom({
+  className = "flex h-[calc(100dvh-9rem)] min-h-[32rem] flex-col md:h-auto md:min-h-0 md:flex-1",
+  loop = false,
+}: { className?: string; loop?: boolean } = {}) {
   const mic = useMicLevel();
+  const root = useRef<HTMLDivElement>(null);
   const micLive = mic.status === "live";
   const player = useScriptPlayer(practiceScript, { micLive, getMicLevel: mic.getLevel });
   const [docsNoteOpen, setDocsNoteOpen] = useState(true);
@@ -19,18 +31,27 @@ export function PracticeRoom({ className = "flex h-[calc(100dvh-9rem)] min-h-[32
 
   const speaker = phase === "running" ? practiceScript[turnIndex]?.speaker : undefined;
 
-  const glowMode: GlowMode =
-    phase !== "running"
-      ? micLive
-        ? "listening"
-        : "idle"
-      : stage === "between"
-        ? "idle"
-        : stage;
+  const glowMode: GlowMode = phase !== "running" ? (micLive ? "listening" : "idle") : stage === "between" ? "idle" : stage;
   // Counsel sits to the left, you to the right; the dither leans toward whoever has the floor
   const glowLean = phase !== "running" || stage === "thinking" ? 0 : speaker === "you" ? 0.6 : -0.6;
 
+  // The loop starts the first time the room is on screen, and starts over a
+  // while after each outcome.
+  const { start } = player;
   useEffect(() => {
+    if (!loop || phase !== "intro" || !root.current) return;
+    const io = new IntersectionObserver(([en]) => en.isIntersecting && start(), { threshold: 0.25 });
+    io.observe(root.current);
+    return () => io.disconnect();
+  }, [loop, phase, start]);
+  useEffect(() => {
+    if (!loop || phase !== "done") return;
+    const t = setTimeout(start, LOOP_REST_MS);
+    return () => clearTimeout(t);
+  }, [loop, phase, start]);
+
+  useEffect(() => {
+    if (loop) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "Escape") {
         setDocsNoteOpen(false);
@@ -42,7 +63,7 @@ export function PracticeRoom({ className = "flex h-[calc(100dvh-9rem)] min-h-[32
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [player]);
+  }, [player, loop]);
 
   const begin = async (withMic: boolean) => {
     if (withMic) await mic.start();
@@ -53,31 +74,20 @@ export function PracticeRoom({ className = "flex h-[calc(100dvh-9rem)] min-h-[32
     <ScrollReveal className={className}>
       <h1 className="sr-only">Practice</h1>
 
-      <div className="relative min-h-0 flex-1">
+      <div ref={root} className="relative min-h-0 flex-1">
         {phase === "intro" ? (
-          <Intro micStatus={mic.status} onBegin={begin} />
+          loop ? null : (
+            <Intro micStatus={mic.status} onBegin={begin} />
+          )
         ) : (
-          <Transcript
-            script={practiceScript}
-            phase={phase}
-            turnIndex={turnIndex}
-            wordsShown={wordsShown}
-            stage={stage}
-            onRestart={player.reset}
-          />
+          <Transcript script={practiceScript} phase={phase} turnIndex={turnIndex} wordsShown={wordsShown} stage={stage} onRestart={player.reset} still={loop} />
         )}
       </div>
 
       <div data-reveal className="relative mx-auto mt-4 w-full max-w-2xl shrink-0">
-        <DocumentsReady open={docsNoteOpen && phase === "intro"} onClose={() => setDocsNoteOpen(false)} />
+        {!loop && <DocumentsReady open={docsNoteOpen && phase === "intro"} onClose={() => setDocsNoteOpen(false)} />}
         <div className="relative z-10 h-32 overflow-hidden rounded-3xl border border-[#262626] bg-[#1a1a1a]">
-          <VoiceDither
-            level={player.getLevel}
-            mode={glowMode}
-            lean={glowLean}
-            sensitivity={1.1}
-            className="pointer-events-none absolute inset-0"
-          />
+          <VoiceDither level={player.getLevel} mode={glowMode} lean={glowLean} sensitivity={1.1} className="pointer-events-none absolute inset-0" />
           <Dock
             phase={phase}
             stage={stage}
@@ -95,13 +105,7 @@ export function PracticeRoom({ className = "flex h-[calc(100dvh-9rem)] min-h-[32
   );
 }
 
-function Intro({
-  micStatus,
-  onBegin,
-}: {
-  micStatus: ReturnType<typeof useMicLevel>["status"];
-  onBegin: (withMic: boolean) => void;
-}) {
+function Intro({ micStatus, onBegin }: { micStatus: ReturnType<typeof useMicLevel>["status"]; onBegin: (withMic: boolean) => void }) {
   return (
     <div className="absolute inset-0 flex overflow-y-auto py-6">
       <div className="m-auto w-full max-w-md text-center">
@@ -178,14 +182,7 @@ function Dock({
       </p>
       <div className="flex items-center justify-between gap-2">
         <a href="https://specter-ten-teal.vercel.app/" target="_blank" rel="noreferrer" aria-label="Upload documents" title="Upload documents" className={`${ROUND} group size-9`}>
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 12 12"
-            fill="none"
-            aria-hidden
-            className="transition-transform duration-200 group-hover:rotate-90"
-          >
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden className="transition-transform duration-200 group-hover:rotate-90">
             <path d="M6 1.5v9M1.5 6h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </a>
@@ -197,19 +194,11 @@ function Dock({
             aria-pressed={micLive}
             aria-label={micLive ? "Turn microphone off" : "Turn microphone on"}
             title={micBlocked ? "Microphone isn't available" : undefined}
-            className={`${ROUND} size-9 ${micLive ? "bg-white/[0.14] text-[#f5f5f5]" : ""} ${
-              micStatus === "requesting" ? "animate-pulse" : ""
-            }`}
+            className={`${ROUND} size-9 ${micLive ? "bg-white/[0.14] text-[#f5f5f5]" : ""} ${micStatus === "requesting" ? "animate-pulse" : ""}`}
           >
             <MicIcon off={!micLive} />
           </button>
-          <button
-            type="button"
-            onClick={onEnd}
-            disabled={!canEnd}
-            aria-label="End session"
-            className={`${ROUND} size-9`}
-          >
+          <button type="button" onClick={onEnd} disabled={!canEnd} aria-label="End session" className={`${ROUND} size-9`}>
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
               <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
@@ -227,12 +216,7 @@ function MicIcon({ off }: { off: boolean }) {
   return (
     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden>
       <rect x="5.75" y="1.75" width="4.5" height="8" rx="2.25" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.25"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
+      <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.25" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
       {off && <path d="M2.5 2.5l11 11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />}
     </svg>
   );

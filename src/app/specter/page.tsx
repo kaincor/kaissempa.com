@@ -4,13 +4,15 @@ import { Liter } from "next/font/google";
 import "./theme.css";
 import { mobileThemeColor } from "@/lib/theme-color";
 import FadeIn from "@/components/fortuna/QuickFade";
+import Stagger from "@/components/specter/case/Stagger";
 import { Mark } from "@/components/specter/shell/Mark";
 import { PracticeRoom } from "@/components/specter/practice/PracticeRoom";
 import AppWindow from "@/components/specter/case/AppWindow";
 import UploadScreen from "@/components/specter/case/UploadScreen";
 import CellFigure from "@/components/specter/case/CellFigure";
 import VoiceLab from "@/components/specter/case/VoiceLab";
-import { CODE, ENGINE, HERO_CAPTION, LEDE, LIVE, SECTIONS, TEAM, VOICE_GLOW, type Block, type Rich } from "@/content/specter";
+import MacBook from "@/components/specter/case/MacBook";
+import { CODE, ENGINE, HERO_CAPTION, LANGUAGES, LEDE, LIVE, SECTIONS, TEAM, type Block, type Rich } from "@/content/specter";
 
 // Specter's one face. One weight; the page shows weight as opacity (theme.css).
 const liter = Liter({ weight: "400", subsets: ["latin"], display: "swap" });
@@ -54,10 +56,10 @@ function Caption({ rich }: { rich: Rich }) {
   );
 }
 
-function Wide({ children, caption }: { children: React.ReactNode; caption: Rich }) {
+function Wide({ children, caption, width = WIDE }: { children: React.ReactNode; caption: Rich; width?: string }) {
   return (
     <FadeIn>
-      <figure style={{ width: WIDE, margin: "clamp(28px, 4vw, 48px) auto" }}>
+      <figure style={{ width, margin: "clamp(28px, 4vw, 48px) auto" }}>
         {children}
         <Caption rich={caption} />
       </figure>
@@ -69,22 +71,24 @@ function render(b: Block, i: number) {
   switch (b.kind) {
     case "p":
       return (
-        <FadeIn key={i}>
+        <Stagger key={i}>
           <p style={{ width: COLUMN, margin: "0 auto 1.15em", fontSize: "clamp(16px, 1.25vw, 17.5px)", lineHeight: 1.7, color: "#cdcdcd" }}>
             <Text rich={b.text} />
           </p>
-        </FadeIn>
+        </Stagger>
       );
     case "figure":
       return (
-        <Wide key={i} caption={b.caption}>
+        // Images sit in the text's column. The diagrams are drawn on the
+        // page's own black, so they go in bare, with no frame.
+        <Wide key={i} caption={b.caption} width={COLUMN}>
           <Image
             src={b.src}
             alt={b.alt}
             width={b.w}
             height={b.h}
-            sizes="(max-width: 1112px) 100vw, 1080px"
-            style={{ display: "block", width: "100%", height: "auto", borderRadius: 16, border: "1px solid #262626" }}
+            sizes="(max-width: 700px) 100vw, 660px"
+            style={{ display: "block", width: "100%", height: "auto", ...(b.bare ? {} : { borderRadius: 16, border: "1px solid #262626" }) }}
           />
         </Wide>
       );
@@ -118,38 +122,56 @@ export default function SpecterPage() {
       <style>{`:root { --sp-liter: ${liter.style.fontFamily}; }`}</style>
 
       <header style={{ padding: "clamp(108px, 15vh, 150px) 0 0", textAlign: "center" }}>
-        <FadeIn>
+        <Stagger>
           <div style={{ display: "flex", justifyContent: "center", color: "#f5f5f5" }}>
             <Mark size={64} />
           </div>
+        </Stagger>
+        <Stagger>
           <h1 style={{ margin: "18px 0 0", fontSize: "clamp(40px, 6vw, 64px)", fontWeight: 400, letterSpacing: "-0.02em", lineHeight: 1.05 }}>Specter</h1>
-        </FadeIn>
-        <FadeIn>
+        </Stagger>
+        <Stagger>
           <p style={{ width: COLUMN, margin: "18px auto 0", fontSize: "clamp(16px, 1.35vw, 18px)", lineHeight: 1.65, color: "#cdcdcd" }}>{LEDE}</p>
-        </FadeIn>
-        <FadeIn>
-          <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 24 }}>
+        </Stagger>
+        <Stagger>
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, marginTop: 24 }}>
             <a href={LIVE} target="_blank" rel="noreferrer" className="rounded-full bg-[#f5f5f5] px-4 py-2 text-sm font-medium text-[#121212] transition-opacity hover:opacity-90">
               See the demo
             </a>
+            {/* The full project, backend and write-up, on Aksh's GitHub. */}
+            <a
+              href={ENGINE}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Specter on GitHub"
+              title="Specter on GitHub"
+              className="grid size-9 place-items-center rounded-full border border-[#2e2e2e] bg-[#1f1f1f] text-[#f5f5f5] transition-colors hover:bg-[#2a2a2a]"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden>
+                <path d="M12 1.8a10.2 10.2 0 0 0-3.2 19.9c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.3-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.5-1.3.1-2.7 0 0 .9-.3 2.8 1a9.7 9.7 0 0 1 5.1 0c1.9-1.3 2.8-1 2.8-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.7 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 12 1.8Z" />
+              </svg>
+            </a>
           </div>
-        </FadeIn>
+        </Stagger>
       </header>
 
       <figure style={{ width: WIDE, margin: "clamp(36px, 5vw, 56px) auto clamp(56px, 8vw, 96px)" }}>
-        <AppWindow active="Practice" height="min(680px, 82svh)">
-          <PracticeRoom className="flex h-full flex-col px-4 pb-4" />
-        </AppWindow>
+        {/* Practice, playing on its own, on a laptop. */}
+        <MacBook>
+          <AppWindow active="Practice" height="100%" still flush>
+            <PracticeRoom className="flex h-full flex-col px-4 pb-4" loop />
+          </AppWindow>
+        </MacBook>
         <Caption rich={[HERO_CAPTION]} />
       </figure>
 
       {SECTIONS.map((s) => (
         <section key={s.id} id={s.id} style={{ marginTop: "clamp(56px, 8vw, 104px)" }}>
-          <FadeIn>
+          <Stagger>
             <h2 style={{ width: COLUMN, margin: "0 auto 22px", fontSize: "clamp(26px, 3vw, 34px)", fontWeight: 400, letterSpacing: "-0.015em", lineHeight: 1.15 }}>
               {s.title}
             </h2>
-          </FadeIn>
+          </Stagger>
           {s.blocks.map(render)}
         </section>
       ))}
@@ -161,33 +183,40 @@ export default function SpecterPage() {
               <p style={label}>Team</p>
               <ul style={{ margin: "8px 0 0", padding: 0, listStyle: "none" }}>
                 {TEAM.map((n) => (
-                  <li key={n}>
-                    {n}
-                    {n === "Kai Ssempa" ? <span style={{ color: "#8f8f8f" }}>, design and frontend</span> : null}
-                  </li>
+                  <li key={n}>{n}</li>
                 ))}
               </ul>
             </div>
             <div>
               <p style={label}>Recognition</p>
               <p style={{ margin: "8px 0 0" }}>2nd place, Pear VC × OpenAI hackathon</p>
-              <p style={{ ...label, marginTop: 20 }}>Built with</p>
-              <p style={{ margin: "8px 0 0" }}>Next.js, React, TypeScript and Tailwind, set in Liter</p>
+              <p style={{ ...label, marginTop: 20 }}>Languages</p>
+              {/* GitHub's language bar for the backend repo, and its key. */}
+              <div style={{ display: "flex", height: 6, margin: "10px 0 10px", borderRadius: 3, overflow: "hidden", gap: 1 }}>
+                {LANGUAGES.map((l) => (
+                  <span key={l.name} style={{ flex: `${l.share} 0 0`, minWidth: 2, background: l.color }} />
+                ))}
+              </div>
+              <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                {LANGUAGES.map((l) => (
+                  <li key={l.name} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ width: 8, height: 8, borderRadius: "50%", background: l.color, flex: "none" }} />
+                    {l.name} <span style={{ color: "#8f8f8f" }}>{l.share}%</span>
+                  </li>
+                ))}
+              </ul>
             </div>
             <div>
               <p style={label}>Links</p>
               <ul style={{ margin: "8px 0 0", padding: 0, listStyle: "none" }}>
                 <li>
-                  <a className="sp-link" href={LIVE} target="_blank" rel="noreferrer">Live site</a>
+                  <a className="sp-link" href={LIVE} target="_blank" rel="noreferrer">Demo</a>
                 </li>
                 <li>
                   <a className="sp-link" href={CODE} target="_blank" rel="noreferrer">Frontend code</a>
                 </li>
                 <li>
-                  <a className="sp-link" href={ENGINE} target="_blank" rel="noreferrer">Backend and write-up</a>
-                </li>
-                <li>
-                  <a className="sp-link" href={VOICE_GLOW} target="_blank" rel="noreferrer">Voice Glow by Jakub Antalik</a>
+                  <a className="sp-link" href={ENGINE} target="_blank" rel="noreferrer">Backend code</a>
                 </li>
               </ul>
             </div>

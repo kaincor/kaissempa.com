@@ -12,6 +12,8 @@ type Props = {
   wordsShown: number;
   stage: Stage;
   onRestart: () => void;
+  /** A looping showcase: no buttons, nothing to press. */
+  still?: boolean;
 };
 
 /** How close to the bottom counts as "at the latest line", in pixels. */
@@ -19,7 +21,7 @@ const STICK_PX = 48;
 /** A scroll this soon after a wheel, touch, key or pointer press is the reader's, not ours. */
 const USER_SCROLL_MS = 400;
 
-export function Transcript({ script, phase, turnIndex, wordsShown, stage, onRestart }: Props) {
+export function Transcript({ script, phase, turnIndex, wordsShown, stage, onRestart, still = false }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   // Follow the newest words only while the reader is at the bottom. Scrolling up to reread
   // pauses it; scrolling back down, or the jump button, picks it up again.
@@ -88,22 +90,11 @@ export function Transcript({ script, phase, turnIndex, wordsShown, stage, onRest
 
             const age = turnIndex - i;
             // Older lines dim while you follow along, and come back to full when you scroll up to reread them
-            const fade =
-              phase === "done" || !following
-                ? "opacity-90"
-                : age >= 3
-                  ? "opacity-35"
-                  : age === 2
-                    ? "opacity-55"
-                    : "opacity-100";
+            const fade = phase === "done" || !following ? "opacity-90" : age >= 3 ? "opacity-35" : age === 2 ? "opacity-55" : "opacity-100";
 
             return (
               <li key={turn.id} className={`transition-opacity duration-700 ${isCurrent ? "opacity-100" : fade}`}>
-                <p
-                  className={`mb-1.5 text-[11px] tracking-wide uppercase ${isCounsel ? "text-[#7c86ff]" : "text-[#ffa06b]"}`}
-                >
-                  {isCounsel ? persona.name : "You"}
-                </p>
+                <p className={`mb-1.5 text-[11px] tracking-wide uppercase ${isCounsel ? "text-[#7c86ff]" : "text-[#ffa06b]"}`}>{isCounsel ? persona.name : "You"}</p>
                 <p className="text-base font-medium leading-relaxed tracking-tight text-balance md:text-lg">
                   {isCurrent
                     ? words.map((word, w) =>
@@ -134,29 +125,27 @@ export function Transcript({ script, phase, turnIndex, wordsShown, stage, onRest
                   <li key={term}>· {term}</li>
                 ))}
               </ul>
-              <div className="mt-6 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={onRestart}
-                  className="rounded-full bg-[#f5f5f5] px-4 py-2 text-sm font-medium text-[#121212] transition-opacity hover:opacity-90"
-                >
-                  Practice again
-                </button>
-                <a
-                  href="https://specter-ten-teal.vercel.app/results"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-full border border-[#262626] px-4 py-2 text-sm text-[#f5f5f5] transition-colors hover:bg-[#222222]"
-                >
-                  Compare the simulated runs
-                </a>
-              </div>
+              {!still && (
+                <div className="mt-6 flex flex-wrap gap-2">
+                  <button type="button" onClick={onRestart} className="rounded-full bg-[#f5f5f5] px-4 py-2 text-sm font-medium text-[#121212] transition-opacity hover:opacity-90">
+                    Practice again
+                  </button>
+                  <a
+                    href="https://specter-ten-teal.vercel.app/results"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-full border border-[#262626] px-4 py-2 text-sm text-[#f5f5f5] transition-colors hover:bg-[#222222]"
+                  >
+                    Compare the simulated runs
+                  </a>
+                </div>
+              )}
             </li>
           )}
         </ol>
       </div>
 
-      {!following && phase === "running" && (
+      {!still && !following && phase === "running" && (
         <button
           type="button"
           onClick={() => {
@@ -166,13 +155,7 @@ export function Transcript({ script, phase, turnIndex, wordsShown, stage, onRest
           className="word-in absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/5 bg-[#1a1a1a]/80 px-3.5 py-1.5 text-sm text-[#cdcdcd] shadow-lg backdrop-blur-md transition-colors hover:bg-[#222222]"
         >
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
-            <path
-              d="M6 2v8M2.5 6.5 6 10l3.5-3.5"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            <path d="M6 2v8M2.5 6.5 6 10l3.5-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           Jump to latest
         </button>
@@ -185,11 +168,7 @@ function ThinkingDots() {
   return (
     <span className="inline-flex gap-1" aria-label="thinking">
       {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="size-1 animate-pulse rounded-full bg-[#8f8f8f]"
-          style={{ animationDelay: `${i * 160}ms` }}
-        />
+        <span key={i} className="size-1 animate-pulse rounded-full bg-[#8f8f8f]" style={{ animationDelay: `${i * 160}ms` }} />
       ))}
     </span>
   );

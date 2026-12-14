@@ -17,7 +17,7 @@ export type Rich = (string | { text: string; href: string })[];
 
 export type Block =
   | { kind: "p"; text: Rich }
-  | { kind: "figure"; src: string; w: number; h: number; alt: string; caption: Rich }
+  | { kind: "figure"; src: string; w: number; h: number; alt: string; caption: Rich; bare?: boolean }
   /** One of the app's own screens, live, in a window. */
   | { kind: "window"; screen: "upload"; caption: Rich }
   /** The Specter mark beside the cell it lends the visualiser. */
@@ -53,8 +53,9 @@ export const SECTIONS: Section[] = [
       {
         kind: "figure",
         src: "/specter/pipeline.webp",
-        w: 2000,
-        h: 829,
+        w: 1400,
+        h: 580,
+        bare: true,
         alt: "Past cases and the current case feed retrieval, which seeds a hundred simulated negotiations, which build an intelligent opponent persona that becomes a voice bot for opposing counsel, talking with you.",
         caption: ["The whole thing, end to end: past cases and your case go in, and opposing counsel comes out the other side."],
       },
@@ -67,8 +68,9 @@ export const SECTIONS: Section[] = [
       {
         kind: "figure",
         src: "/specter/retrieval.webp",
-        w: 2000,
-        h: 1049,
+        w: 1400,
+        h: 734,
+        bare: true,
         alt: "Documents are chunked, each chunk is put in the context of its document, embedded and uploaded to Pinecone, with every stage run in parallel.",
         caption: ["Retrieval. Each chunk carries a summary of where it came from, and every stage runs in parallel."],
       },
@@ -81,8 +83,9 @@ export const SECTIONS: Section[] = [
       {
         kind: "figure",
         src: "/specter/simulation.webp",
-        w: 2000,
-        h: 709,
+        w: 1400,
+        h: 497,
+        bare: true,
         alt: "Two agents take turns negotiating, with context on the current case and relevant past ones, until they reach consensus.",
         caption: ["One of the hundred: the two agents take turns until they agree."],
       },
@@ -167,7 +170,7 @@ export const SECTIONS: Section[] = [
       },
       {
         kind: "lab",
-        caption: ["Try it. Switch between who’s talking, or turn on your mic and talk to it yourself. Your audio never leaves your browser."],
+        caption: ["Specter’s two states, back and forth: speaking, then thinking."],
       },
       {
         kind: "p",
@@ -203,6 +206,15 @@ export const SECTIONS: Section[] = [
 
 /** Under the hero's Practice room. */
 export const HERO_CAPTION =
-  "Practice, live. Watch the demo, or read your lines aloud and let it listen. Specter’s side is scripted from a sample run, and your audio never leaves your browser.";
+  "Practice: a sample negotiation with Specter as opposing counsel, playing on a loop.";
+
+/** The languages of the main Specter repo, the backend, as GitHub counts them. */
+export const LANGUAGES = [
+  { name: "Python", share: 37.3, color: "#3572A5" },
+  { name: "Jupyter Notebook", share: 30.7, color: "#DA5B0B" },
+  { name: "TypeScript", share: 29, color: "#3178C6" },
+  { name: "CSS", share: 2.7, color: "#663399" },
+  { name: "JavaScript", share: 0.3, color: "#F1E05A" },
+] as const;
 
 export const TEAM = ["Aksh Garg", "Michael Zhang", "Evelyn Tran", "Emily Tran", "Kai Ssempa"];
