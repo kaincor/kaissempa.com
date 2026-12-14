@@ -1,0 +1,95 @@
+/* The Specter case study: the app's own near-black and its one face, Liter.
+   Loaded on this route only. */
+
+.specter {
+  background: #121212;
+  color: #f5f5f5;
+  font-family: var(--sp-liter), -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif;
+  font-synthesis: none;
+  /* Liter comes in one weight, so weight is shown as opacity instead, as the
+     app does it: the heavier the weight, the more solid the letters. Only the
+     glyphs fade, never the element, so buttons keep their full colour. */
+  --ink: 74%;
+}
+.specter .font-light { --ink: 52%; }
+.specter .font-normal { --ink: 74%; }
+.specter .font-medium { --ink: 88%; }
+.specter .font-semibold,
+.specter .font-bold,
+.specter h1,
+.specter h2 { --ink: 100%; }
+.specter *,
+.specter ::before,
+.specter ::after {
+  -webkit-text-fill-color: color-mix(in srgb, currentColor var(--ink), transparent);
+}
+
+.specter a.sp-link {
+  color: #f5f5f5;
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 245, 245, 0.35);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.specter a.sp-link:hover {
+  text-decoration-color: #f5f5f5;
+}
+
+/* The window's sidebar, folded away on a phone, as the app does. */
+.specter .sp-window-nav {
+  flex: none;
+  width: 184px;
+  padding: 18px 10px;
+  border-right: 1px solid #262626;
+  background: #121212;
+}
+@media (max-width: 720px) {
+  .specter .sp-window-nav {
+    display: none;
+  }
+}
+
+/* The transcript's words, arriving. */
+@keyframes sp-word-in {
+  from { opacity: 0; filter: blur(4px); }
+  to { opacity: 1; filter: blur(0); }
+}
+.specter .word-in {
+  animation: sp-word-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Specter's eye. Over a 7s cycle: one blink, a long look, then a double
+   blink, each closing quickly and opening a little slower, down to the
+   sliver of the logo's blink state. */
+@keyframes sp-blink {
+  0%, 38%, 44%, 80%, 85%, 89.5%, 100% {
+    transform: scaleY(1);
+    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+  39.7%, 81.7%, 86.8% {
+    transform: scaleY(0.125);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+.specter-eye {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sp-blink 7s infinite;
+}
+
+/* The Practice room's own reveal (ScrollReveal). */
+@media (scripting: enabled) {
+  .specter [data-reveal-root]:not([data-ready]) { opacity: 0; }
+}
+.specter .reveal {
+  opacity: 0;
+  translate: 0 12px;
+  transition: opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1), translate 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.specter .reveal.revealed { opacity: 1; translate: 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .specter .word-in,
+  .specter-eye { animation: none; }
+  .specter .reveal { opacity: 1; translate: none; transition: none; }
+}

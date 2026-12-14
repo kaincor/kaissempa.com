@@ -140,6 +140,17 @@ const CASE_THEMES: {
     roses: true,
   },
   {
+    prefix: "/specter",
+    // The app's own surface grey, #1a1a1a, as dark glass over its near-black.
+    bar: "rgba(26, 26, 26, 0.72)",
+    menu: "linear-gradient(270deg, rgba(26, 26, 26, 0.8) 0%, rgba(26, 26, 26, 0.86) 100%)",
+    blur: 8,
+    // Liter, Specter's one face, declared on :root by the page.
+    font: "var(--sp-liter)",
+    size: 15,
+    weight: 400,
+  },
+  {
     prefix: "/mark-of-the-witch",
     // The box's red title, #9d2c28, over the old paper.
     bar: "rgba(157, 44, 40, 0.72)",

@@ -9,6 +9,7 @@ import FortunaThumb from "@/components/FortunaThumb";
 import MintSlideshow from "@/components/MintSlideshow";
 import MotwScene from "@/components/motw/MotwScene";
 import PondScene from "@/components/pond-mage/PondScene";
+import SpecterThumb from "@/components/specter/case/SpecterThumb";
 
 /** Every box is 2:1 and 1120 wide at most, matching the Framer build. */
 const MAX_WIDTH = 1120;
@@ -37,6 +38,9 @@ const FORTUNA_GREEN = { rgb: "105 189 69", alpha: 0.62 };
 const POND_MAGE_PURPLE = { rgb: "157 114 170", alpha: 0.62 };
 /** The red of the MINT wordmark on the kitchen covers. */
 const MINT_RED = { rgb: "182 38 42", alpha: 0.6 };
+/** Specter's counsel violet, the colour its voice leans to. */
+const SPECTER_GLOW = { rgb: "124 134 255", alpha: 0.45 };
+
 /** The red of the Mark of the Witch box's title. */
 const MOTW_RED = { rgb: "157 44 40", alpha: 0.55 };
 
@@ -51,6 +55,11 @@ const INFO: Record<string, Info> = {
     role: "Product designer",
     year: "2022",
     blurb: "A swipe-to-work app that launched in Miami. I worked on the brand, the app, and everything in between.",
+  },
+  Specter: {
+    role: "Design and frontend",
+    year: "2024",
+    blurb: "Negotiation prep for lawyers, and 2nd place at the Pear VC × OpenAI hackathon. I designed and built the frontend, and gave it a voice.",
   },
   Zorzal: { role: "Role", year: "Year", blurb: "A line about the project, and what you did on it.", filler: true },
   "Mark of the Witch": {
@@ -97,7 +106,7 @@ export default function ProjectsAndProducts({ detailed = false }: { detailed?: b
 }
 
 /**
- * The thumbnails, in order (the footers add a sixth, for work to come). Shared by the homepage (one column, each up
+ * The thumbnails, in order. Shared by the homepage (one column, each up
  * to MAX_WIDTH) and the footer of every case study (`fill`: a grid, each
  * filling its cell). `sizes` and `maxWidth` tell the images how large they
  * end up on screen.
@@ -117,6 +126,10 @@ export function ProjectThumbs({
     <>
       <Thumb fill={fill} label="Fortuna" href={null} shadow={FORTUNA_GREEN} info={info("Fortuna")}>
         <FortunaThumb href="/fortuna" label="Fortuna" />
+      </Thumb>
+
+      <Thumb fill={fill} label="Specter" href="/specter" background="#000000" shadow={SPECTER_GLOW} info={info("Specter")}>
+        <SpecterThumb />
       </Thumb>
 
       <Thumb fill={fill} label="Zorzal" href="/zorzal" background="#ffffff" shadow={ZORZAL_WINE} info={info("Zorzal")}>
@@ -181,9 +194,6 @@ export function ProjectThumbs({
         </div>
       </Thumb>
 
-      {/* Work still to come: in the case study footers only, where it rounds
-          the grid out to six. The homepage goes without it. */}
-      {fill ? <Thumb fill={fill} label="More work coming" href={null} background="#8c8c8c" /> : null}
 
     </>
   );

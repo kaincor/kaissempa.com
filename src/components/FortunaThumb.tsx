@@ -80,6 +80,11 @@ export default function FortunaThumb({ href, label }: { href: string; label: str
   const box = useRef<HTMLAnchorElement>(null);
   const [hover, setHover] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
+  // Whether the wordmark has been seen. The box is watched, not the word's
+  // own path: Safari doesn't report an SVG path's intersection reliably, so a
+  // path watching for itself never arrived on an iPhone and the word stayed
+  // invisible.
+  const [seen, setSeen] = useState(false);
 
   // The drift and the rings stop where they are while the box is off screen.
   useEffect(() => {
@@ -87,7 +92,20 @@ export default function FortunaThumb({ href, label }: { href: string; label: str
     if (!el) return;
     const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
     io.observe(el);
-    return () => io.disconnect();
+    const once = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true);
+          once.disconnect();
+        }
+      },
+      { threshold: 0.4 },
+    );
+    once.observe(el);
+    return () => {
+      io.disconnect();
+      once.disconnect();
+    };
   }, []);
 
   const playState: CSSProperties = { animationPlayState: onScreen ? "running" : "paused" };
@@ -152,16 +170,14 @@ export default function FortunaThumb({ href, label }: { href: string; label: str
           d={WORD}
           fill="#69bd45"
           initial={reduced ? false : { opacity: 0, y: 26 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.6 }}
+          animate={seen || reduced ? { opacity: 1, y: 0 } : undefined}
           transition={{ delay: 0.35, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         />
         <motion.path
           d={WORD_DOT}
           fill="#ff8100"
           initial={reduced ? false : { opacity: 0, scale: 0.4 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.6 }}
+          animate={seen || reduced ? { opacity: 1, scale: 1 } : undefined}
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
           transition={{ delay: 0.85, type: "spring", stiffness: 380, damping: 16 }}
         />
