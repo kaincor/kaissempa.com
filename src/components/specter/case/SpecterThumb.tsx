@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { VoiceDither, type GlowMode } from "@/components/specter/voice-glow";
 import { timeWords, voiceLevel } from "@/components/specter/lib/audio/synthVoice";
 import { Mark } from "@/components/specter/shell/Mark";
+import HackathonBadge from "@/components/specter/case/HackathonBadge";
 
 const liter = Liter({ weight: "400", subsets: ["latin"], display: "swap" });
 
@@ -176,6 +177,8 @@ export default function SpecterThumb() {
           )}
         </div>
       </div>
+      {/* The hackathon medal, in the top right corner. */}
+      <HackathonBadge shown={shown} style={{ position: "absolute", top: "3cqw", right: "3cqw", width: "15cqw", ...fadeIn(shown, 0.35) }} />
       <div ref={cursor} style={{ position: "absolute", left: 0, top: 0, width: "2.6cqw", transformOrigin: "10% 10%", opacity: 0 }}>
         <svg viewBox="0 0 24 24" width="100%" style={{ display: "block", overflow: "visible", filter: "drop-shadow(0 0.2cqw 0.4cqw rgba(0,0,0,0.5))" }}>
           <path d="M4 2.5v17.2l4.7-4.4 3.1 6.9 3-1.3-3.1-6.8h6.4L4 2.5z" fill="#fff" stroke="#000" strokeWidth="1.2" strokeLinejoin="round" />

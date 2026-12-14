@@ -10,7 +10,7 @@ export const ENGINE = "https://github.com/akshgarg7/Specter";
 export const VOICE_GLOW = "https://libraries.dev/voice";
 
 export const LEDE =
-  "Negotiation prep for lawyers. Five of us built it at the Pear VC × OpenAI hackathon, where it took second place. I designed and built the frontend.";
+  "An AI powered web platform designed to help lawyers and legal professionals prepare for negotiation. Built for the 2024 Pear VC + OpenAI Hackathon and won 2nd place.";
 
 /** A run of text: plain, or a link. */
 export type Rich = (string | { text: string; href: string })[];

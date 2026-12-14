@@ -130,10 +130,7 @@ export default function SpecterPage() {
         <FadeIn>
           <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 24 }}>
             <a href={LIVE} target="_blank" rel="noreferrer" className="rounded-full bg-[#f5f5f5] px-4 py-2 text-sm font-medium text-[#121212] transition-opacity hover:opacity-90">
-              Try it live
-            </a>
-            <a href={CODE} target="_blank" rel="noreferrer" className="rounded-full border border-[#262626] px-4 py-2 text-sm text-[#f5f5f5] transition-colors hover:bg-[#222222]">
-              See the code
+              See the demo
             </a>
           </div>
         </FadeIn>
