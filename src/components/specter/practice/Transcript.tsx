@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Turn } from "@/components/specter/lib/data/practice";
 import { persona, practiceOutcome } from "@/components/specter/lib/data/practice";
 import type { Phase, Stage } from "./useScriptPlayer";
@@ -14,15 +14,26 @@ type Props = {
   onRestart: () => void;
   /** A looping showcase: no buttons, nothing to press. */
   still?: boolean;
+  /**
+   * Shown above the first line, part of the transcript. It starts in the
+   * middle of the panel, then rises with the conversation and scrolls away.
+   */
+  header?: ReactNode;
 };
 
 /** How close to the bottom counts as "at the latest line", in pixels. */
 const STICK_PX = 48;
 /** A scroll this soon after a wheel, touch, key or pointer press is the reader's, not ours. */
 const USER_SCROLL_MS = 400;
+/** The least room under the latest line, in pixels (the list's usual bottom padding). */
+const FLOOR_PX = 64;
 
-export function Transcript({ script, phase, turnIndex, wordsShown, stage, onRestart, still = false }: Props) {
+export function Transcript({ script, phase, turnIndex, wordsShown, stage, onRestart, still = false, header }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLLIElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  // With a header: the panel's height, the header's, and the lines' under it.
+  const [size, setSize] = useState({ box: 0, head: 0, lines: 0 });
   // Follow the newest words only while the reader is at the bottom. Scrolling up to reread
   // pauses it; scrolling back down, or the jump button, picks it up again.
   const [following, setFollowing] = useState(true);
@@ -40,9 +51,42 @@ export function Transcript({ script, phase, turnIndex, wordsShown, stage, onRest
     el?.scrollTo({ top: el.scrollHeight, behavior });
   };
 
+  useLayoutEffect(() => {
+    if (!header) return;
+    const box = scrollRef.current;
+    const head = headRef.current;
+    const list = listRef.current;
+    if (!box || !head || !list) return;
+    const measure = () => {
+      // The lines' height: from under the header to the bottom of the last item
+      const last = list.lastElementChild as HTMLElement | null;
+      const lines = last && last !== head ? last.offsetTop + last.offsetHeight - (head.offsetTop + head.offsetHeight) : 0;
+      const next = { box: box.clientHeight, head: head.offsetHeight, lines };
+      setSize((was) => (was.box === next.box && was.head === next.head && was.lines === next.lines ? was : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    [box, head, list].forEach((el) => ro.observe(el));
+    return () => ro.disconnect();
+  }, [header]);
+
+  // Following the latest line keeps the end of the list at the panel's bottom,
+  // so the header's place is set by how much sits under it. Before anything is
+  // said, the room under it centres it; as lines arrive that room gives way at
+  // half their pace, so the header starts rising with the first words and
+  // carries on until it scrolls out of sight.
+  const centred = Math.max(FLOOR_PX, (size.box - size.head) / 2);
+  const under = header ? Math.max(FLOOR_PX, centred - size.lines / 2) : FLOOR_PX;
+
+  useLayoutEffect(() => {
+    if (header && size.box) toLatest("auto");
+    // Only when the panel is first measured: from then on it follows smoothly
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [header, size.box > 0]);
+
   useEffect(() => {
     if (followingRef.current) toLatest("smooth");
-  }, [turnIndex, wordsShown, phase]);
+  }, [turnIndex, wordsShown, phase, under]);
 
   const onScroll = () => {
     const el = scrollRef.current;
@@ -58,7 +102,7 @@ export function Transcript({ script, phase, turnIndex, wordsShown, stage, onRest
     lastUserInput.current = performance.now();
   };
 
-  const visible = script.slice(0, Math.min(turnIndex + 1, script.length));
+  const visible = phase === "intro" ? [] : script.slice(0, Math.min(turnIndex + 1, script.length));
 
   return (
     <div className="absolute inset-0">
@@ -71,7 +115,17 @@ export function Transcript({ script, phase, turnIndex, wordsShown, stage, onRest
         onKeyDown={markUserInput}
         className="h-full overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_88%,transparent)]"
       >
-        <ol className="mx-auto flex w-full max-w-2xl flex-col gap-6 pt-[22vh] pb-16" aria-live="polite">
+        <ol
+          ref={listRef}
+          className={`mx-auto flex w-full max-w-2xl flex-col gap-6 ${header ? "" : "pt-[22vh] pb-16"}`}
+          style={header ? { paddingTop: size.box, paddingBottom: under } : undefined}
+          aria-live="polite"
+        >
+          {header && (
+            <li ref={headRef} className="word-in">
+              {header}
+            </li>
+          )}
           {visible.map((turn, i) => {
             const isCurrent = i === turnIndex && phase === "running";
             const isCounsel = turn.speaker === "counsel";

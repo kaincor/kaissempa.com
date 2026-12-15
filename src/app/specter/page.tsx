@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import { Liter } from "next/font/google";
+import { OpenAI, Pear } from "@/components/specter/case/Sponsors";
 import "./theme.css";
 import { mobileThemeColor } from "@/lib/theme-color";
 import FadeIn from "@/components/fortuna/QuickFade";
@@ -12,7 +13,7 @@ import UploadScreen from "@/components/specter/case/UploadScreen";
 import CellFigure from "@/components/specter/case/CellFigure";
 import VoiceLab from "@/components/specter/case/VoiceLab";
 import MacBook from "@/components/specter/case/MacBook";
-import { CODE, ENGINE, HERO_CAPTION, LANGUAGES, LEDE, LIVE, SECTIONS, TEAM, type Block, type Rich } from "@/content/specter";
+import { CODE, ENGINE, LANGUAGES, LEDE, LIVE, SECTIONS, TEAM, type Block, type Rich } from "@/content/specter";
 
 // Specter's one face. One weight; the page shows weight as opacity (theme.css).
 const liter = Liter({ weight: "400", subsets: ["latin"], display: "swap" });
@@ -23,8 +24,7 @@ export const viewport: Viewport = { themeColor: mobileThemeColor(BG) };
 
 export const metadata: Metadata = {
   title: "Specter",
-  description:
-    "Negotiation prep for lawyers, 2nd place at the Pear VC × OpenAI hackathon. Kai Ssempa designed and built the frontend, and gave it a voice.",
+  description: "Negotiation prep for lawyers, 2nd place at the Pear VC × OpenAI hackathon. Kai Ssempa designed and built the frontend, and gave it a voice.",
 };
 
 const COLUMN = "min(660px, 100% - 40px)";
@@ -131,14 +131,16 @@ export default function SpecterPage() {
           <h1 style={{ margin: "18px 0 0", fontSize: "clamp(40px, 6vw, 64px)", fontWeight: 400, letterSpacing: "-0.02em", lineHeight: 1.05 }}>Specter</h1>
         </Stagger>
         <Stagger>
-          <p style={{ width: COLUMN, margin: "18px auto 0", fontSize: "clamp(16px, 1.35vw, 18px)", lineHeight: 1.65, color: "#cdcdcd" }}>{LEDE}</p>
+          <p style={{ width: COLUMN, margin: "18px auto 0", fontSize: "clamp(16px, 1.35vw, 18px)", lineHeight: 1.65, color: "#cdcdcd" }}>
+            {LEDE.split("Pear × OpenAI").flatMap((part, i) => (i === 0 ? [part] : [<Pear key="pear" />, " × ", <OpenAI key="openai" />, part]))}
+          </p>
         </Stagger>
         <Stagger>
           <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, marginTop: 24 }}>
             <a href={LIVE} target="_blank" rel="noreferrer" className="rounded-full bg-[#f5f5f5] px-4 py-2 text-sm font-medium text-[#121212] transition-opacity hover:opacity-90">
               See the demo
             </a>
-            {/* The full project, backend and write-up, on Aksh's GitHub. */}
+            {/* The full project, backend and write-up, on GitHub. */}
             <a
               href={ENGINE}
               target="_blank"
@@ -162,15 +164,12 @@ export default function SpecterPage() {
             <PracticeRoom className="flex h-full flex-col px-4 pb-4" loop />
           </AppWindow>
         </MacBook>
-        <Caption rich={[HERO_CAPTION]} />
       </figure>
 
       {SECTIONS.map((s) => (
         <section key={s.id} id={s.id} style={{ marginTop: "clamp(56px, 8vw, 104px)" }}>
           <Stagger>
-            <h2 style={{ width: COLUMN, margin: "0 auto 22px", fontSize: "clamp(26px, 3vw, 34px)", fontWeight: 400, letterSpacing: "-0.015em", lineHeight: 1.15 }}>
-              {s.title}
-            </h2>
+            <h2 style={{ width: COLUMN, margin: "0 auto 22px", fontSize: "clamp(26px, 3vw, 34px)", fontWeight: 400, letterSpacing: "-0.015em", lineHeight: 1.15 }}>{s.title}</h2>
           </Stagger>
           {s.blocks.map(render)}
         </section>
@@ -210,13 +209,19 @@ export default function SpecterPage() {
               <p style={label}>Links</p>
               <ul style={{ margin: "8px 0 0", padding: 0, listStyle: "none" }}>
                 <li>
-                  <a className="sp-link" href={LIVE} target="_blank" rel="noreferrer">Demo</a>
+                  <a className="sp-link" href={LIVE} target="_blank" rel="noreferrer">
+                    Demo
+                  </a>
                 </li>
                 <li>
-                  <a className="sp-link" href={CODE} target="_blank" rel="noreferrer">Frontend code</a>
+                  <a className="sp-link" href={CODE} target="_blank" rel="noreferrer">
+                    Frontend code
+                  </a>
                 </li>
                 <li>
-                  <a className="sp-link" href={ENGINE} target="_blank" rel="noreferrer">Backend code</a>
+                  <a className="sp-link" href={ENGINE} target="_blank" rel="noreferrer">
+                    Backend code
+                  </a>
                 </li>
               </ul>
             </div>

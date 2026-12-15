@@ -1,7 +1,7 @@
 /**
- * The Specter case study. The engine's story is told from Aksh's write-up
- * (github.com/akshgarg7/Specter), retold in Kai's voice; the design and the
- * voice are Kai's own. A first draft for Kai to rewrite.
+ * The Specter case study. The engine and the write-up
+ * (github.com/akshgarg7/Specter) were the whole team's work, retold here in
+ * Kai's voice. A first draft for Kai to rewrite.
  */
 
 export const LIVE = "https://specter-ten-teal.vercel.app";
@@ -10,7 +10,7 @@ export const ENGINE = "https://github.com/akshgarg7/Specter";
 export const VOICE_GLOW = "https://libraries.dev/voice";
 
 export const LEDE =
-  "An AI powered web platform designed to help lawyers and legal professionals prepare for negotiation. Built for the 2024 Pear VC + OpenAI Hackathon and won 2nd place.";
+  "An AI powered web platform designed to help lawyers and legal professionals prepare for negotiation. Built for the Pear × OpenAI Hackathon in 2024, won 2nd place.";
 
 /** A run of text: plain, or a link. */
 export type Rich = (string | { text: string; href: string })[];
@@ -98,9 +98,7 @@ export const SECTIONS: Section[] = [
       {
         kind: "p",
         text: [
-          "The engine is Aksh’s work. His ",
-          { text: "write-up on GitHub", href: ENGINE },
-          " goes deeper into all of it.",
+          { text: "GitHub", href: ENGINE },
         ],
       },
     ],
@@ -203,10 +201,6 @@ export const SECTIONS: Section[] = [
     ],
   },
 ];
-
-/** Under the hero's Practice room. */
-export const HERO_CAPTION =
-  "Practice: a sample negotiation with Specter as opposing counsel, playing on a loop.";
 
 /** The languages of the main Specter repo, the backend, as GitHub counts them. */
 export const LANGUAGES = [

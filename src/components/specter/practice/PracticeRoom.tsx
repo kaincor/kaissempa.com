@@ -12,11 +12,14 @@ import { ScrollReveal } from "@/components/specter/motion/ScrollReveal";
 
 /** In a loop, how long the outcome stays up before the negotiation starts over. */
 const LOOP_REST_MS = 5000;
+/** In a loop, how long the landing screen (the mark and the name) stays up before anything is said. */
+const LOOP_INTRO_MS = 1800;
 
 /**
  * `loop` turns the room into a showcase: the negotiation plays by itself
  * from the moment it's first on screen and starts over after the outcome,
- * with no intro, no note about the documents, no buttons, and no keys.
+ * after a moment on the landing screen (just the mark and the name), with no
+ * note about the documents, no buttons, and no keys.
  */
 export function PracticeRoom({
   className = "flex h-[calc(100dvh-9rem)] min-h-[32rem] flex-col md:h-auto md:min-h-0 md:flex-1",
@@ -27,6 +30,8 @@ export function PracticeRoom({
   const micLive = mic.status === "live";
   const player = useScriptPlayer(practiceScript, { micLive, getMicLevel: mic.getLevel });
   const [docsNoteOpen, setDocsNoteOpen] = useState(true);
+  // Each pass of the loop gets a fresh transcript, so the landing screen comes back centred
+  const [pass, setPass] = useState(0);
   const { phase, turnIndex, wordsShown, stage } = player;
 
   const speaker = phase === "running" ? practiceScript[turnIndex]?.speaker : undefined;
@@ -35,20 +40,33 @@ export function PracticeRoom({
   // Counsel sits to the left, you to the right; the dither leans toward whoever has the floor
   const glowLean = phase !== "running" || stage === "thinking" ? 0 : speaker === "you" ? 0.6 : -0.6;
 
-  // The loop starts the first time the room is on screen, and starts over a
-  // while after each outcome.
-  const { start } = player;
+  // The loop holds on the landing screen once the room is on screen, then
+  // plays; a while after each outcome it goes back to the landing screen.
+  const { start, reset } = player;
   useEffect(() => {
     if (!loop || phase !== "intro" || !root.current) return;
-    const io = new IntersectionObserver(([en]) => en.isIntersecting && start(), { threshold: 0.25 });
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const io = new IntersectionObserver(
+      ([en]) => {
+        clearTimeout(t);
+        if (en.isIntersecting) t = setTimeout(start, LOOP_INTRO_MS);
+      },
+      { threshold: 0.25 },
+    );
     io.observe(root.current);
-    return () => io.disconnect();
+    return () => {
+      clearTimeout(t);
+      io.disconnect();
+    };
   }, [loop, phase, start]);
   useEffect(() => {
     if (!loop || phase !== "done") return;
-    const t = setTimeout(start, LOOP_REST_MS);
+    const t = setTimeout(() => {
+      reset();
+      setPass((n) => n + 1);
+    }, LOOP_REST_MS);
     return () => clearTimeout(t);
-  }, [loop, phase, start]);
+  }, [loop, phase, reset]);
 
   useEffect(() => {
     if (loop) return;
@@ -75,10 +93,11 @@ export function PracticeRoom({
       <h1 className="sr-only">Practice</h1>
 
       <div ref={root} className="relative min-h-0 flex-1">
-        {phase === "intro" ? (
-          loop ? null : (
-            <Intro micStatus={mic.status} onBegin={begin} />
-          )
+        {loop ? (
+          // The landing screen is the top of the transcript: it rises as the conversation comes in
+          <Transcript key={pass} script={practiceScript} phase={phase} turnIndex={turnIndex} wordsShown={wordsShown} stage={stage} onRestart={reset} still header={<Landing />} />
+        ) : phase === "intro" ? (
+          <Intro micStatus={mic.status} onBegin={begin} />
         ) : (
           <Transcript script={practiceScript} phase={phase} turnIndex={turnIndex} wordsShown={wordsShown} stage={stage} onRestart={player.reset} still={loop} />
         )}
@@ -102,6 +121,18 @@ export function PracticeRoom({
         </div>
       </div>
     </ScrollReveal>
+  );
+}
+
+/** The loop's landing screen: the mark and the name, before anything is said. */
+function Landing() {
+  return (
+    <div className="pb-4 text-center">
+      <div className="flex justify-center">
+        <Mark size={36} blinkDelay={-2.4} />
+      </div>
+      <h2 className="mt-4 text-2xl font-semibold tracking-tight">{persona.name}</h2>
+    </div>
   );
 }
 
