@@ -10,6 +10,7 @@ import MintSlideshow from "@/components/MintSlideshow";
 import MotwScene from "@/components/motw/MotwScene";
 import PondScene from "@/components/pond-mage/PondScene";
 import SpecterThumb from "@/components/specter/case/SpecterThumb";
+import AstraThumb from "@/components/astra/AstraThumb";
 
 /** Every box is 2:1 and 1120 wide at most, matching the Framer build. */
 const MAX_WIDTH = 1120;
@@ -130,6 +131,10 @@ export function ProjectThumbs({
 
       <Thumb fill={fill} label="Specter" href="/specter" background="#000000" shadow={SPECTER_GLOW} info={info("Specter")}>
         <SpecterThumb />
+      </Thumb>
+
+      <Thumb fill={fill} label="Astra" background="#050507" info={info("Astra")}>
+        <AstraThumb />
       </Thumb>
 
       <Thumb fill={fill} label="Zorzal" href="/zorzal" background="#ffffff" shadow={ZORZAL_WINE} info={info("Zorzal")}>

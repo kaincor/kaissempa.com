@@ -25,7 +25,16 @@ const WIN = { x: 80, y: 54, w: 1120, h: 744, bar: 34 };
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
-export default function MacBook({ title = "Specter", children }: { title?: string; children: ReactNode }) {
+export default function MacBook({
+  title = "Specter",
+  bare = false,
+  children,
+}: {
+  title?: string;
+  /** Children fill the whole screen, with no menu bar or window: a game running full screen. */
+  bare?: boolean;
+  children: ReactNode;
+}) {
   const screen = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   const id = useId().replace(/:/g, "");
@@ -172,6 +181,7 @@ export default function MacBook({ title = "Specter", children }: { title?: strin
           background: "#0b0c12",
         }}
       >
+        {bare ? children : (
         <div
           style={{
             position: "absolute",
@@ -214,6 +224,7 @@ export default function MacBook({ title = "Specter", children }: { title?: strin
             <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>{children}</div>
           </div>
         </div>
+        )}
       </div>
 
       {/* The notch and its camera, over the screen. */}
