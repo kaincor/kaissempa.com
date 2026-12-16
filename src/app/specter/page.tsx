@@ -124,7 +124,7 @@ export default function SpecterPage() {
       <header style={{ padding: "clamp(108px, 15vh, 150px) 0 0", textAlign: "center" }}>
         <Stagger>
           <div style={{ display: "flex", justifyContent: "center", color: "#f5f5f5" }}>
-            <Mark size={64} />
+            <Mark size={64} flame />
           </div>
         </Stagger>
         <Stagger>

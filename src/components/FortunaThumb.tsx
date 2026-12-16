@@ -6,20 +6,49 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { DOTS as ALL_DOTS, DOT_CLIPS, WORD, WORD_DOT } from "./fortuna-thumb/scene";
 
 /**
- * About half of Hana's dots, picked at random once (a fixed seed, so it is
- * the same half on every load): half of each of the three groups, so the
- * scene keeps its spread with half the motion, plus a few of the orange and
+ * About a third of Hana's dots (20 of 61), picked at random once (a fixed
+ * seed, so it is the same set on every load) across all three groups, so the
+ * scene keeps its spread with far less motion, plus a few of the orange and
  * green ones put back (by their index in the scene), so the colour holds.
  */
 const RESTORED = new Set([14, 43, 17, 49]);
-const DOTS = ALL_DOTS.filter((_, i) => {
+type SceneDot = (typeof ALL_DOTS)[number];
+/** The kept dots, each with its index in the scene (what the depth sets below go by). */
+const DOTS: { i: number; dot: SceneDot }[] = ALL_DOTS.map((dot, i) => ({ i, dot })).filter(({ i }) => {
   if (RESTORED.has(i)) return true;
   let x = ((i + 1) * 2654435761) ^ 32;
   x = Math.imul(x ^ (x >>> 16), 2246822507);
   x = Math.imul(x ^ (x >>> 13), 3266489909);
   x ^= x >>> 16;
-  return (x >>> 0) % 1000 < 500;
+  return (x >>> 0) % 1000 < 300;
 });
+
+/**
+ * Depth of field. The phones and the wordmark are the plane in focus; each
+ * dot sits in front of it, on it, or behind it (by its index in the scene,
+ * picked by eye). Dots on the plane stay crisp. Dots behind it go soft. Dots
+ * in front go bigger and softer still, drawn over the phones.
+ *
+ * All of it is radial gradients, never a blur filter, so nothing is
+ * repainted while the dots drift; the rings behind are blurred ahead of time.
+ */
+const NEAR = new Set([16, 41, 43, 52]);
+/** The soft dots drawn over the phones. 52 has the same softness but stays behind them, where it started. */
+const OVER = new Set([16, 41, 43]);
+const FAR = new Set([4, 15, 30, 55, 58, 60]);
+const GREY = "#32443e";
+
+/** A colour with an alpha, as 8-digit hex. */
+const tint = (hex: string, a: number) => hex + Math.round(Math.min(1, a) * 255).toString(16).padStart(2, "0");
+
+/** How a dot is drawn at its depth: its size against Hana's, and its fill. */
+function lens(i: number, colour: string): { grow: number; background: string } {
+  const a = colour === GREY ? 0.149 : 1;
+  // In front of the plane: bigger and softer still than the dots behind it
+  if (NEAR.has(i)) return { grow: 2.4, background: `radial-gradient(circle closest-side, ${tint(colour, a * 0.55)} 0%, ${tint(colour, a * 0.3)} 45%, ${tint(colour, 0)} 100%)` };
+  if (FAR.has(i)) return { grow: 1.5, background: `radial-gradient(circle closest-side, ${tint(colour, a * 0.75)} 0%, ${tint(colour, a * 0.45)} 45%, ${tint(colour, 0)} 100%)` };
+  return { grow: 1, background: tint(colour, a) };
+}
 
 /**
  * The Fortuna thumbnail, rebuilt from the Hana scene it used to embed.
@@ -123,38 +152,17 @@ export default function FortunaThumb({ href, label }: { href: string; label: str
       {/* The rings. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/fortuna/thumb/rings.webp"
+        src="/fortuna/thumb/rings-soft.webp"
         alt=""
         draggable={false}
         className="fthumb-rings"
         style={{ ...abs(702 - 854, 783 - 854, 1708, 1708), ...playState }}
       />
 
-      {/* The dots, in Hana's three groups, each clipped to its own box. */}
+      {/* The dots on the plane and behind it, in Hana's three groups, each clipped to its own box. */}
       {DOT_CLIPS.map(([cx, cy, cw, ch], g) => (
         <div key={g} style={{ ...abs(cx, cy, cw, ch), overflow: "hidden" }}>
-          {DOTS.map(([group, x, y, d, colour, tx, ty, ms], i) =>
-            group === g ? (
-              <span
-                key={i}
-                className={ms ? "fthumb-dot" : undefined}
-                style={{
-                  ...abs(x - d / 2 - cx, y - d / 2 - cy, d, d),
-                  borderRadius: "50%",
-                  background: colour,
-                  opacity: colour === "#32443e" ? 0.149 : 1,
-                  ...(ms && tx !== null && ty !== null
-                    ? ({
-                        "--dx": u(tx - x),
-                        "--dy": u(ty - y),
-                        animationDuration: `${ms}ms`,
-                        ...playState,
-                      } as CSSProperties)
-                    : null),
-                }}
-              />
-            ) : null,
-          )}
+          {DOTS.map(({ i, dot }) => (dot[0] === g && !OVER.has(i) ? <Dot key={i} i={i} dot={dot} ox={cx} oy={cy} playState={playState} /> : null))}
         </div>
       ))}
 
@@ -187,6 +195,11 @@ export default function FortunaThumb({ href, label }: { href: string; label: str
       {PHONES.map((p) => (
         <Phone key={p.key} phone={p} up={hover && !reduced} />
       ))}
+
+      {/* The bokeh, in front of everything. Unclipped, so the big discs aren't cut by Hana's group boxes. */}
+      <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
+        {DOTS.map(({ i, dot }) => (OVER.has(i) ? <Dot key={i} i={i} dot={dot} ox={0} oy={0} playState={playState} /> : null))}
+      </div>
     </Link>
   );
 }
@@ -216,6 +229,26 @@ function Phone({ phone: p, up }: { phone: (typeof PHONES)[number]; up: boolean }
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={p.src} alt="" draggable={false} style={{ width: "100%", height: "100%", display: "block" }} />
     </motion.div>
+  );
+}
+
+/** One dot, drawn for its depth, drifting where Hana had it drift. Placed against its group's box at (ox, oy). */
+function Dot({ i, dot, ox, oy, playState }: { i: number; dot: SceneDot; ox: number; oy: number; playState: CSSProperties }) {
+  const [, x, y, d, colour, tx, ty, ms] = dot;
+  const { grow, background } = lens(i, colour);
+  const size = d * grow;
+  return (
+    <span
+      className={ms ? "fthumb-dot" : undefined}
+      style={{
+        ...abs(x - size / 2 - ox, y - size / 2 - oy, size, size),
+        borderRadius: "50%",
+        background,
+        ...(ms && tx !== null && ty !== null
+          ? ({ "--dx": u(tx - x), "--dy": u(ty - y), animationDuration: `${ms}ms`, ...playState } as CSSProperties)
+          : null),
+      }}
+    />
   );
 }
 

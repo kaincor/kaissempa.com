@@ -1,10 +1,11 @@
 import { useId } from "react";
+import { FlameCells } from "./FlameCells";
 
 // Specter's mark: a head in profile breaking into slanted pixels behind it.
 // Drawn on a 512 × 396 canvas. The eye is cut out of the head and blinks now and then.
 
 // The pixels behind the head
-const CELLS = [
+const CELL_LIST = [
   "M150 43.5L157.5 0.5H200L192.5 43.5H150Z",
   "M236 43.5L243.5 0.5H286L278.5 43.5H236Z",
   "M279 43.5L286.5 0.5H329L321.5 43.5H279Z",
@@ -42,7 +43,8 @@ const CELLS = [
   "M290 219L297.5 176H340L332.5 219H290Z",
   "M333 219L340.5 176H383L375.5 219H333Z",
   "M376 219L383.5 176H426L418.5 219H376Z",
-].join("");
+];
+const CELLS = CELL_LIST.join("");
 
 const HEAD =
   "M300.5 395.5L372.5 0C372.5 0 395.509 2.47103 409.5 7C427.696 12.8902 437.799 17.893 453 29.5C472.056 44.0505 481.835 55.0267 492.5 76.5C500.72 93.0509 501.569 103.943 505.5 122C518.583 182.1 505.5 279.5 505.5 279.5H460.5L444.5 371C444.5 371 443.225 381.076 439.5 386C433.528 393.894 416 395.5 416 395.5H300.5Z";
@@ -64,9 +66,11 @@ type MarkProps = {
   className?: string;
   /** Sizes it in CSS instead, where a pixel height won't do (the thumbnail's container units). */
   style?: React.CSSProperties;
+  /** The pixels behind the head burn, trailing off to the left. For large marks only. */
+  flame?: boolean;
 };
 
-export function Mark({ size = 18, blinkDelay = 0, className, style }: MarkProps) {
+export function Mark({ size = 18, blinkDelay = 0, className, style, flame = false }: MarkProps) {
   const id = `specter-eye-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   return (
@@ -93,7 +97,7 @@ export function Mark({ size = 18, blinkDelay = 0, className, style }: MarkProps)
         </mask>
       </defs>
       <g mask={`url(#${id})`} fill="currentColor">
-        <path d={CELLS} stroke="currentColor" />
+        {flame ? <FlameCells cells={CELL_LIST} /> : <path d={CELLS} stroke="currentColor" />}
         <path d={HEAD} />
       </g>
     </svg>
