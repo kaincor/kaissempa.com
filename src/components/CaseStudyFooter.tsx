@@ -53,6 +53,8 @@ const THEMES: Theme[] = [
   { prefix: "/pond-mage", bg: "transparent", ridge: "rgba(157, 114, 170, 0.5)", k: { src: "/footer/k-pond-mage.svg", ar: 347 / 363 } },
   // The app's near-black, with its surface grey for the range.
   { prefix: "/specter", bg: "#121212", ridge: "#262626", k: { src: "/footer/k-specter.svg", ar: 140 / 176.235 } },
+  // The present world's night, with its purple for the range.
+  { prefix: "/astra", bg: "#0a0810", ridge: "#1c1426", k: { src: "/footer/k-astra.svg", ar: 140 / 176.235 } },
   // The page's old paper, deepened at its foot, with the box's red range.
   { prefix: "/mark-of-the-witch", bg: "#e0d2b2", ridge: "rgba(157, 44, 40, 0.7)", k: { src: "/footer/k-motw.png", ar: 289 / 363 } },
   ...["/", "/about", "/work"].map((prefix) => ({

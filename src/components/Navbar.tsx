@@ -151,6 +151,17 @@ const CASE_THEMES: {
     weight: 400,
   },
   {
+    prefix: "/astra",
+    // The present world's purple night, as dark glass.
+    bar: "rgba(28, 20, 38, 0.72)",
+    menu: "linear-gradient(270deg, rgba(28, 20, 38, 0.8) 0%, rgba(28, 20, 38, 0.86) 100%)",
+    blur: 8,
+    // Syne, the wordmark's stand-in face, declared on :root by the page.
+    font: "var(--as-syne)",
+    size: 15,
+    weight: 700,
+  },
+  {
     prefix: "/mark-of-the-witch",
     // The box's red title, #9d2c28, over the old paper.
     bar: "rgba(157, 44, 40, 0.72)",

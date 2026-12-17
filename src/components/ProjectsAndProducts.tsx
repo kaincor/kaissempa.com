@@ -133,7 +133,7 @@ export function ProjectThumbs({
         <SpecterThumb />
       </Thumb>
 
-      <Thumb fill={fill} label="Astra" background="#050507" info={info("Astra")}>
+      <Thumb fill={fill} label="Astra" href="/astra" background="#050507" info={info("Astra")}>
         <AstraThumb />
       </Thumb>
 
