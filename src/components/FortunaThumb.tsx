@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { DOTS as ALL_DOTS, DOT_CLIPS, WORD, WORD_DOT } from "./fortuna-thumb/scene";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { DOTS as ALL_DOTS, DOT_CLIPS } from "./fortuna-thumb/scene";
+import Sheet, { AT_PHONES, clamp01, outCubic, stage } from "./fortuna-thumb/Sheet";
 
 /**
  * About a third of Hana's dots (20 of 61), picked at random once (a fixed
@@ -51,7 +52,14 @@ function lens(i: number, colour: string): { grow: number; background: string } {
 }
 
 /**
- * The Fortuna thumbnail, rebuilt from the Hana scene it used to embed.
+ * The Fortuna thumbnail. It opens on the case study's construction sheet,
+ * the wordmark drawing itself in with its guides and measurements, then
+ * loops back and forth: the lines rub out, the mark fills in solid and
+ * slides right into place as the phones, rings and dots come in around it;
+ * it holds there, then goes back the way it came (Sheet.tsx has the clock).
+ * Hovering springs the phones up, as before.
+ *
+ * The phone scene is rebuilt from the Hana scene it used to embed.
  *
  * One to one with that scene: the same images, the dots where Hana had them
  * drifting to the same places at the same pace, the rings turning twice
@@ -109,11 +117,14 @@ export default function FortunaThumb({ href, label }: { href: string; label: str
   const box = useRef<HTMLAnchorElement>(null);
   const [hover, setHover] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
-  // Whether the wordmark has been seen. The box is watched, not the word's
-  // own path: Safari doesn't report an SVG path's intersection reliably, so a
-  // path watching for itself never arrived on an iPhone and the word stayed
-  // invisible.
+  // Whether the box has been seen: the sheet starts drawing in then. The box
+  // is watched, not an SVG path inside it, which Safari doesn't report reliably.
   const [seen, setSeen] = useState(false);
+  // What the clock moves outside the sheet: the phone scene's layers.
+  const rings = useRef<HTMLDivElement>(null);
+  const dots = useRef<HTMLDivElement>(null);
+  const bokeh = useRef<HTMLDivElement>(null);
+  const phones = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
 
   // The drift and the rings stop where they are while the box is off screen.
   useEffect(() => {
@@ -150,54 +161,38 @@ export default function FortunaThumb({ href, label }: { href: string; label: str
       style={{ position: "absolute", inset: 0, display: "block", containerType: "inline-size", background: "#f1f1f1" }}
     >
       {/* The rings. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/fortuna/thumb/rings-soft.webp"
-        alt=""
-        draggable={false}
-        className="fthumb-rings"
-        style={{ ...abs(702 - 854, 783 - 854, 1708, 1708), ...playState }}
-      />
+      <div ref={rings} style={{ position: "absolute", inset: 0, opacity: 0 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/fortuna/thumb/rings-soft.webp"
+          alt=""
+          draggable={false}
+          className="fthumb-rings"
+          style={{ ...abs(702 - 854, 783 - 854, 1708, 1708), ...playState }}
+        />
+      </div>
 
       {/* The dots on the plane and behind it, in Hana's three groups, each clipped to its own box. */}
-      {DOT_CLIPS.map(([cx, cy, cw, ch], g) => (
-        <div key={g} style={{ ...abs(cx, cy, cw, ch), overflow: "hidden" }}>
-          {DOTS.map(({ i, dot }) => (dot[0] === g && !OVER.has(i) ? <Dot key={i} i={i} dot={dot} ox={cx} oy={cy} playState={playState} /> : null))}
+      <div ref={dots} style={{ position: "absolute", inset: 0, opacity: 0 }}>
+        {DOT_CLIPS.map(([cx, cy, cw, ch], g) => (
+          <div key={g} style={{ ...abs(cx, cy, cw, ch), overflow: "hidden" }}>
+            {DOTS.map(({ i, dot }) => (dot[0] === g && !OVER.has(i) ? <Dot key={i} i={i} dot={dot} ox={cx} oy={cy} playState={playState} /> : null))}
+          </div>
+        ))}
+      </div>
+
+      {/* The wordmark: the construction sheet, then the finished mark. */}
+      <SheetLayer box={box} run={seen && onScreen} reduced={!!reduced} rings={rings} dots={dots} bokeh={bokeh} phones={phones} />
+
+      {/* The phones, the app in front of the splash. */}
+      {PHONES.map((p, i) => (
+        <div key={p.key} ref={phones[i]} style={{ position: "absolute", inset: 0, opacity: 0 }}>
+          <Phone phone={p} up={hover && !reduced} />
         </div>
       ))}
 
-      {/* The wordmark. It fades up into place the first time the box comes
-          into view, just behind the box's own arrival, and its orange dot
-          lands a beat after the word. */}
-      <svg
-        viewBox="0 0 1021 204"
-        aria-hidden="true"
-        style={{ ...abs(1146, 477.5, 1021, 204), overflow: "visible" }}
-      >
-        <motion.path
-          d={WORD}
-          fill="#69bd45"
-          initial={reduced ? false : { opacity: 0, y: 26 }}
-          animate={seen || reduced ? { opacity: 1, y: 0 } : undefined}
-          transition={{ delay: 0.35, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        />
-        <motion.path
-          d={WORD_DOT}
-          fill="#ff8100"
-          initial={reduced ? false : { opacity: 0, scale: 0.4 }}
-          animate={seen || reduced ? { opacity: 1, scale: 1 } : undefined}
-          style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          transition={{ delay: 0.85, type: "spring", stiffness: 380, damping: 16 }}
-        />
-      </svg>
-
-      {/* The phones, the app in front of the splash. */}
-      {PHONES.map((p) => (
-        <Phone key={p.key} phone={p} up={hover && !reduced} />
-      ))}
-
       {/* The bokeh, in front of everything. Unclipped, so the big discs aren't cut by Hana's group boxes. */}
-      <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
+      <div ref={bokeh} style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", opacity: 0 }}>
         {DOTS.map(({ i, dot }) => (OVER.has(i) ? <Dot key={i} i={i} dot={dot} ox={0} oy={0} playState={playState} /> : null))}
       </div>
     </Link>
@@ -255,4 +250,77 @@ function Dot({ i, dot, ox, oy, playState }: { i: number; dot: SceneDot; ox: numb
 /** Absolutely placed in scene units. */
 function abs(x: number, y: number, w: number, h: number): CSSProperties {
   return { position: "absolute", left: u(x), top: u(y), width: u(w), height: u(h), maxWidth: "none" };
+}
+
+/**
+ * The sheet's clock. It runs only while the box is on screen (time stands
+ * still off it), re-renders the sheet each frame, and moves the phone scene
+ * directly, so the dots and phones aren't re-rendered sixty times a second.
+ */
+function SheetLayer({
+  box,
+  run,
+  reduced,
+  rings,
+  dots,
+  bokeh,
+  phones,
+}: {
+  box: RefObject<HTMLAnchorElement | null>;
+  run: boolean;
+  reduced: boolean;
+  rings: RefObject<HTMLDivElement | null>;
+  dots: RefObject<HTMLDivElement | null>;
+  bokeh: RefObject<HTMLDivElement | null>;
+  phones: RefObject<HTMLDivElement | null>[];
+}) {
+  const [T, setT] = useState(reduced ? AT_PHONES : 0);
+  const clock = useRef(reduced ? AT_PHONES : 0);
+  const [px, setPx] = useState(2400 / 700);
+
+  // One screen pixel in scene units, for the hairlines.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => el.clientWidth && setPx(2400 / el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [box]);
+
+  useEffect(() => {
+    if (reduced) {
+      clock.current = AT_PHONES;
+      setT(AT_PHONES);
+      return;
+    }
+    if (!run) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      clock.current += Math.min(0.1, (now - last) / 1000);
+      last = now;
+      setT(clock.current);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run, reduced]);
+
+  // The phone scene follows the move.
+  useEffect(() => {
+    const { m } = stage(T);
+    for (const r of [rings, dots, bokeh]) if (r.current) r.current.style.opacity = String(m);
+    phones.forEach((r, i) => {
+      if (!r.current) return;
+      const k = outCubic(clamp01((m - i * 0.2) / 0.8));
+      r.current.style.opacity = String(clamp01(k * 1.6));
+      r.current.style.transform = `translateY(${u((1 - k) * 260)})`;
+    });
+  }, [T, rings, dots, bokeh, phones]);
+
+  return (
+    <svg viewBox="0 0 2400 1200" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
+      <Sheet T={T} px={px} />
+    </svg>
+  );
 }
