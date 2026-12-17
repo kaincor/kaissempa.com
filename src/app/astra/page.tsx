@@ -80,6 +80,30 @@ function render(b: Block, i: number) {
           </p>
         </FadeIn>
       );
+    case "video":
+      return (
+        <FadeIn key={i}>
+          <figure style={{ width: "min(820px, 100% - 32px)", margin: "clamp(28px, 4vw, 48px) auto clamp(32px, 4.5vw, 56px)" }}>
+            {/* On the same laptop as the footage up top. Contained, not
+                cropped: the recording and the screen are near enough the
+                same shape that nothing is lost and no bars show. */}
+            <MacBook bare>
+              <video
+                src={b.src}
+                poster={b.poster}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label={b.alt}
+                style={{ display: "block", width: "100%", height: "100%", objectFit: "contain", background: "#000" }}
+              />
+            </MacBook>
+            {b.caption ? <figcaption style={{ ...caption, marginTop: 16 }}>{b.caption}</figcaption> : null}
+          </figure>
+        </FadeIn>
+      );
     case "images": {
       const width = b.narrow ? "min(360px, 100% - 40px)" : b.items.length > 1 && !b.stack ? WIDE : COLUMN;
       return (

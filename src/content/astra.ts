@@ -25,7 +25,9 @@ export type Block =
   | { kind: "playtest"; title: string; text: string }
   /** Images side by side (or stacked, when the caption says above and below). */
   | { kind: "images"; items: Img[]; caption?: string; stack?: boolean; narrow?: boolean }
-  | { kind: "link"; text: string; href: string };
+  | { kind: "link"; text: string; href: string }
+  /** A short clip, playing on a loop with no sound. */
+  | { kind: "video"; src: string; poster: string; w: number; h: number; alt: string; caption?: string };
 
 export type Section = { id: string; title: string; blocks: Block[] };
 
@@ -209,6 +211,15 @@ export const SECTIONS: Section[] = [
         kind: "playtest",
         title: "Playtest 1: 5/15/25",
         text: "In the first playtest, we had a very basic prototype that aimed to test the concept of moving between two worlds. At this early stage, lots of questions arose, including “What is the objective of the puzzle?” and “How does the past and present intertwine?” The narrative was still in development, and we had yet to incorporate key narrative elements. Players faced difficulties with navigation, especially when switching between the two worlds. The spacebar functionality for world switching was buggy, and the control system, using the ‘a’ and ‘d’ keys to turn left and right, was unconventional and difficult for players accustomed to Minecraft-style controls. From this playtest, we realized the need to further develop the narrative to situate the player, and we switched the turning mechanic to cursor-based movement for greater ease of use.",
+      },
+      {
+        kind: "video",
+        src: "/astra/case/lofi-playtest.mp4",
+        poster: "/astra/case/lofi-playtest-poster.webp",
+        w: 1400,
+        h: 914,
+        alt: "The low fidelity prototype, open in the editor: a green and orange house on a wooden platform beside a grey domed church, the camera moving between them.",
+        caption: "P2 low fidelity playtest",
       },
       {
         kind: "images",
