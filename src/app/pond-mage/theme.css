@@ -43,3 +43,21 @@
 /* The rough, crayon-pressed edge from Kai's Figma texture (filter in page.tsx;
    the title SVG carries its own). */
 .pm-rough { filter: url(#pm-rough-text); }
+
+/* Captions written in by hand (Scribble.tsx): each word is uncovered left
+   to right, with a slightly wavering edge, in turn. Hidden until its caption
+   is in view; written again each time it comes back. */
+.pm-write > span > span {
+  display: inline-block;
+  clip-path: inset(-10% 100% -20% 0);
+}
+.pm-write.on > span > span {
+  animation-name: pm-write;
+  animation-timing-function: cubic-bezier(0.4, 0.1, 0.6, 1);
+  animation-fill-mode: forwards;
+}
+@keyframes pm-write {
+  0% { clip-path: inset(-10% 100% -20% 0); }
+  45% { clip-path: inset(-6% 52% -24% 0); }
+  100% { clip-path: inset(-10% -4% -20% 0); }
+}

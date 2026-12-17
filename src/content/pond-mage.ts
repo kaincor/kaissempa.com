@@ -31,6 +31,8 @@ export type Section = {
   caption?: string;
   /** Photos printed on handmade paper, dealt out like cards. */
   paper?: { src: string; alt: string; w: number; h: number }[];
+  /** How several figures sit: in one row, each sheet a little askew, or stacked and taking turns in front. */
+  layout?: "row" | "swap";
 };
 
 const pr = (name: string, w: number, h: number, caption: string): Figure => ({
@@ -39,6 +41,8 @@ const pr = (name: string, w: number, h: number, caption: string): Figure => ({
   h,
   caption,
 });
+/** The same, printed on handmade paper (scripts/pond-mage-paper.py), the sheet's size given. */
+const onPaper = (f: Figure, w: number, h: number): Figure => ({ ...f, paper: { src: f.src.replace(/\.jpg$/, "-paper.webp"), w, h } });
 
 export const LEDE = "A young mage practices her magic by the pond’s edge";
 
@@ -84,9 +88,10 @@ export const SECTIONS: Section[] = [
       "When I showed some friends an early version, not one of them read her hat as a hat. Everyone saw a horn. Adding a little brim fixed it.",
     ],
     figures: [
-      pr("base", 1531, 1600, "A tadpole: the base of the mage."),
-      pr("horn", 1344, 689, "A later version of the mage, with the hat everyone read as a horn."),
+      onPaper(pr("base", 1531, 1600, "A tadpole: the base of the mage."), 1200, 1300),
+      onPaper(pr("horn", 1344, 689, "A later version of the mage, with the hat everyone read as a horn."), 1500, 871),
     ],
+    layout: "swap",
     caption:
       "A tadpole, a later version of the mage. Viewers felt like the mage’s hat looked like a horn—not a single person thought it was a hat. I reworked it to have a hat-like brim.",
   },
@@ -98,7 +103,7 @@ export const SECTIONS: Section[] = [
       "For the landscape, I placed a singular grass model into a geometry node system so we could spread it around the plane.",
     ],
     figures: [
-      pr("geometry-nodes", 1277, 655, "A peek into the handy geometry nodes we arranged to spread the greenery across the landscape. On the right of the screen sits the sliders I created to allow myself to adjust the density of the grass and red flowers on the fly. Working with geometry nodes saved me tons of time."),
+      onPaper(pr("geometry-nodes", 1277, 655, "A peek into the handy geometry nodes we arranged to spread the greenery across the landscape. On the right of the screen sits the sliders I created to allow myself to adjust the density of the grass and red flowers on the fly. Working with geometry nodes saved me tons of time."), 1500, 871),
     ],
   },
   {
@@ -108,7 +113,7 @@ export const SECTIONS: Section[] = [
     body: [
       "The wand makes up a small part of the final scene, but it’s still pretty instrumental. I started off with a cylinder, stretched and subdivided it, then scraped and sanded it down. Then I UV-unwrapped it and gave it a material as stick-like as a stick could be.",
     ],
-    figures: [pr("wand", 974, 588, "Sculpting the wand.")],
+    figures: [onPaper(pr("wand", 974, 588, "Sculpting the wand."), 1400, 922)],
   },
   {
     id: "magic",
@@ -117,12 +122,13 @@ export const SECTIONS: Section[] = [
     body: [
       "The spell is a particle system of a handful of icospheres with an emission layer to give it that glowy effect. Viewers felt that this version looked more like a peculiar pillar of fireflies than a magical aura. I reworked it so it looks like it’s emanating from the wand itself.",
     ],
-    figures: [pr("fireflies", 997, 488, "The first particle system: the pillar of fireflies.")],
+    figures: [onPaper(pr("fireflies", 997, 488, "The first particle system: the pillar of fireflies."), 1400, 785)],
   },
   {
     id: "camera",
     title: "The camera",
-    rose: { c: "C", at: 9, u: 1.05, v: -0.3, w: 1.01, mirror: true },
+    // On the a itself, its stems running into the letter rather than floating off it.
+    rose: { c: "C", at: 9, u: 0.78, v: 0.12, w: 0.9, mirror: true },
     body: [
       "Depth of field keeps the mage and the frog sharp and lets everything else go soft, which makes the frame feel more cinematic, and a little like a toy. An alternate take used a different angle and an orthographic camera, but the blur swallowed the frog.",
     ],
@@ -143,10 +149,11 @@ export const SECTIONS: Section[] = [
       "I spent a long time with the physics engine trying to give her a cloth outfit, with a fabric material to go with it. Neither made the final render, but working out the physics was half the fun. Nor did a green mage with a metaball frog, or a very cute cartoon frog, which I swapped for a realistic one when people kept not recognising it as a frog.",
     ],
     figures: [
-      pr("cloth", 1383, 1008, "Testing a cloth simulation for her outfit."),
-      pr("wicked", 1185, 717, "The mage looking very Wicked, with a metaball frog in front."),
-      pr("cute-frog", 1344, 690, "The cute frog, before a realistic one replaced it."),
+      onPaper(pr("cloth", 1383, 1008, "Testing a cloth simulation for her outfit."), 1100, 843),
+      onPaper(pr("wicked", 1185, 717, "The mage looking very Wicked, with a metaball frog in front."), 1100, 726),
+      onPaper(pr("cute-frog", 1344, 690, "The cute frog, before a realistic one replaced it."), 1100, 639),
     ],
+    layout: "row",
   },
 ];
 
@@ -154,8 +161,8 @@ export const SECTIONS: Section[] = [
 /** The rose on the "At the desk" heading. */
 export const DESK_ROSE: RosePlace = { c: "B", at: 0, u: 0.12, v: 0.2, w: 0.48 };
 
+/** Printed on handmade paper, 533 x 900 sheets. */
 export const DESK = [
-  { src: "3067", w: 788, h: 1400 },
   { src: "3158", w: 788, h: 1400 },
   { src: "3174", w: 788, h: 1400 },
   { src: "3175", w: 788, h: 1400 },

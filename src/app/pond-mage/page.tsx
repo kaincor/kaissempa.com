@@ -10,6 +10,8 @@ import RoseHeading from "@/components/pond-mage/RoseHeading";
 import DropCap from "@/components/pond-mage/DropCap";
 import PondNight from "@/components/pond-mage/PondNight";
 import PaperDeal from "@/components/pond-mage/PaperDeal";
+import PaperSwap from "@/components/pond-mage/PaperSwap";
+import Scribble from "@/components/pond-mage/Scribble";
 import { CREDITS, DESK, DESK_ROSE, LEDE, SECTIONS, type Figure } from "@/content/pond-mage";
 import { Libre_Baskerville } from "next/font/google";
 
@@ -22,8 +24,6 @@ const NIGHT = "#140b17";
 const DUSK = "#3a2747";
 /** Kai's lettering colour, for the headings. */
 const GOLD = "#efd48c";
-/** The thumbnail's purple, for the small labels. */
-const LILAC = "#b896c4";
 const TEXT = "rgba(240, 232, 244, 0.86)";
 
 export const viewport: Viewport = { themeColor: mobileThemeColor(NIGHT) };
@@ -37,16 +37,8 @@ export const metadata: Metadata = {
 const COLUMN = "min(680px, 100% - 40px)";
 const WIDE = "min(1040px, 100% - 40px)";
 
-const label = {
-  fontFamily: "var(--font-grotesk)",
-  fontWeight: 600,
-  fontSize: 12,
-  letterSpacing: "0.14em",
-  textTransform: "uppercase",
-  color: LILAC,
-} as const;
 
-function Fig({ f, sizes, bare }: { f: Figure; sizes: string; bare?: boolean }) {
+function Fig({ f, sizes, bare, tilt = -0.8 }: { f: Figure; sizes: string; bare?: boolean; tilt?: number }) {
   return (
     <figure style={{ margin: 0 }}>
       {f.paper ? (
@@ -63,7 +55,7 @@ function Fig({ f, sizes, bare }: { f: Figure; sizes: string; bare?: boolean }) {
             width: "100%",
             height: "auto",
             display: "block",
-            transform: "rotate(-0.8deg)",
+            transform: `rotate(${tilt}deg)`,
             filter: "drop-shadow(4px 12px 14px rgba(8, 2, 14, 0.5)) drop-shadow(0 2px 3px rgba(8, 2, 14, 0.35))",
           }}
         />
@@ -79,11 +71,11 @@ function Fig({ f, sizes, bare }: { f: Figure; sizes: string; bare?: boolean }) {
         />
       )}
       {bare ? null : (
-      <figcaption
-        style={{ marginTop: f.paper ? 18 : 10, fontFamily: baskerville.style.fontFamily, fontSize: 13.5, lineHeight: 1.55, color: "rgba(240, 232, 244, 0.62)" }}
-      >
-        {f.caption}
-      </figcaption>
+      <Scribble
+        as="figcaption"
+        text={f.caption}
+        style={{ margin: 0, marginTop: f.paper ? 18 : 10, fontFamily: baskerville.style.fontFamily, fontSize: 13.5, lineHeight: 1.55, color: "rgba(240, 232, 244, 0.62)" }}
+      />
       )}
     </figure>
   );
@@ -196,6 +188,8 @@ export default function PondMagePage() {
                       fontSize: "clamp(30px, 3vw, 38px)",
                       lineHeight: 1.2,
                       color: GOLD,
+                      // Set to the right of the column, ending where the text does.
+                      textAlign: "right",
                     }}
                   >
                     {s.rose ? <RoseHeading text={s.title} rose={s.rose} /> : <span className="pm-gold pm-rough">{s.title}</span>}
@@ -228,29 +222,46 @@ export default function PondMagePage() {
                 />
               </div>
             ) : null}
-            {s.figures ? (
+            {s.figures && s.layout === "swap" && s.figures.length === 2 ? (
+              // Two sheets taking turns in front.
+              <div style={{ width: "min(720px, 100% - 40px)", margin: "clamp(20px, 3vh, 32px) auto 0" }}>
+                <PaperSwap
+                  sheets={[0, 1].map((i) => {
+                    const f = s.figures![i];
+                    return { src: f.paper?.src ?? f.src, w: f.paper?.w ?? f.w, h: f.paper?.h ?? f.h, alt: f.caption };
+                  }) as [{ src: string; w: number; h: number; alt: string }, { src: string; w: number; h: number; alt: string }]}
+                  widths={["66%", "96%"]}
+                />
+              </div>
+            ) : s.figures ? (
               <div
                 style={{
                   width: WIDE,
                   margin: "clamp(20px, 3vh, 32px) auto 0",
                   display: "grid",
-                  gridTemplateColumns: many ? "repeat(auto-fit, minmax(min(100%, 300px), 1fr))" : "1fr",
-                  gap: "clamp(18px, 2.4vw, 28px)",
-                  alignItems: "start",
+                  gridTemplateColumns: s.layout === "row" ? `repeat(${s.figures.length}, 1fr)` : many ? "repeat(auto-fit, minmax(min(100%, 300px), 1fr))" : "1fr",
+                  gap: "clamp(12px, 2.4vw, 28px)",
+                  alignItems: s.layout === "row" ? "center" : "start",
                 }}
               >
-                {s.figures.map((f) => (
+                {s.figures.map((f, i) => (
                   <FadeIn key={f.src}>
-                    <Fig f={f} bare={!!s.caption} sizes={many ? "(max-width: 700px) 100vw, 520px" : "(max-width: 1080px) 100vw, 1040px"} />
+                    <Fig
+                      f={f}
+                      bare={!!s.caption}
+                      tilt={s.layout === "row" ? [-2, 1.6, -1.2, 2, -1.6][i % 5] : undefined}
+                      sizes={many ? "(max-width: 700px) 100vw, 520px" : "(max-width: 1080px) 100vw, 1040px"}
+                    />
                   </FadeIn>
                 ))}
               </div>
             ) : null}
             {s.caption ? (
               <FadeIn>
-                <p style={{ width: WIDE, margin: "10px auto 0", fontFamily: baskerville.style.fontFamily, fontSize: 13.5, lineHeight: 1.55, color: "rgba(240, 232, 244, 0.62)" }}>
-                  {s.caption}
-                </p>
+                <Scribble
+                  text={s.caption}
+                  style={{ width: s.layout === "swap" ? "min(720px, 100% - 40px)" : WIDE, margin: s.layout === "swap" ? "18px auto 0" : "10px auto 0", fontFamily: baskerville.style.fontFamily, fontSize: 13.5, lineHeight: 1.55, color: "rgba(240, 232, 244, 0.62)" }}
+                />
               </FadeIn>
             ) : null}
           </section>
@@ -261,30 +272,29 @@ export default function PondMagePage() {
       <section style={{ padding: "clamp(36px, 6vh, 64px) 0" }}>
         <div style={{ width: COLUMN, margin: "0 auto" }}>
           <FadeIn>
-            <h2 style={{ margin: "0 0 18px", fontFamily: "var(--pm-kaisteel)", fontWeight: 400, fontSize: "clamp(30px, 3vw, 38px)", lineHeight: 1.2, color: GOLD }}>
+            <h2 style={{ margin: "0 0 18px", fontFamily: "var(--pm-kaisteel)", fontWeight: 400, fontSize: "clamp(30px, 3vw, 38px)", lineHeight: 1.2, color: GOLD, textAlign: "right" }}>
               <RoseHeading text="At the desk" rose={DESK_ROSE} />
             </h2>
           </FadeIn>
         </div>
-        <div
-          style={{
-            width: WIDE,
-            margin: "0 auto",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(min(46%, 150px), 1fr))",
-            gap: 10,
-          }}
-        >
-          {DESK.map((d) => (
+        {/* Five sheets in a row, each set down a little askew. */}
+        <div style={{ width: WIDE, margin: "0 auto", display: "grid", gridTemplateColumns: `repeat(${DESK.length}, 1fr)`, gap: "clamp(6px, 1.6vw, 18px)", alignItems: "center" }}>
+          {DESK.map((d, i) => (
             <FadeIn key={d.src}>
               <Image
-                src={`/pond-mage/desk/${d.src}.jpg`}
+                src={`/pond-mage/desk/${d.src}-paper.webp`}
                 alt="Kai's screen, with the Pond Mage open in Blender"
-                width={d.w}
-                height={d.h}
-                sizes="(max-width: 700px) 50vw, 200px"
-                quality={80}
-                style={{ width: "100%", aspectRatio: "9 / 16", objectFit: "cover", display: "block", borderRadius: 6 }}
+                width={533}
+                height={900}
+                sizes="(max-width: 700px) 20vw, 210px"
+                quality={82}
+                style={{
+                  width: "100%",
+                  height: "auto",
+                  display: "block",
+                  transform: `rotate(${[-2.2, 1.4, -1, 2, -1.6][i % 5]}deg)`,
+                  filter: "drop-shadow(3px 10px 12px rgba(8, 2, 14, 0.5)) drop-shadow(0 2px 3px rgba(8, 2, 14, 0.35))",
+                }}
               />
             </FadeIn>
           ))}
@@ -305,7 +315,9 @@ export default function PondMagePage() {
             <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "max-content 1fr", columnGap: "clamp(16px, 3vw, 32px)", rowGap: 12 }}>
               {CREDITS.map((c) => (
                 <div key={c.label} style={{ display: "contents" }}>
-                  <dt style={{ ...label, paddingTop: 2 }}>{c.label}</dt>
+                  <dt style={{ fontFamily: "var(--pm-kaisteel)", fontSize: 19, lineHeight: 1.25, color: GOLD }}>
+                    <span className="pm-gold pm-rough">{c.label}</span>
+                  </dt>
                   <dd style={{ margin: 0 }}>
                     {c.items.map((it, i) => (
                       <span key={it.href}>

@@ -37,7 +37,8 @@ LONG = 1200
 # Which side tears, per photo, for variety.
 PHOTOS = [("2861", "left"), ("5888", "top"), ("6383", "right"), ("0456", "top")]
 
-PULP = np.array([226, 219, 202], np.float32) / 255
+# Duller, warmer and yellower than a fresh sheet: old, dry pulp (Kai, 2026-12-16).
+PULP = np.array([207, 195, 166], np.float32) / 255
 
 
 def smooth_noise(h, w, cell, rng):
@@ -67,7 +68,19 @@ def paper(w, h, rng):
         Image.fromarray(((grain + 0.5) * 255).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)),
         np.float32,
     ) / 255 - 0.5
-    rgb *= (1 + mottle + grain * 0.9)[..., None]
+    rgb *= (1 + mottle * 1.5 + grain * 1.1)[..., None]
+
+    # Dry: a few broad, faint tide marks where the sheet has yellowed unevenly,
+    # warmer and darker than the pulp around them.
+    stain = np.clip(smooth_noise(h, w, 260, rng) * 1.6 - 0.35, 0, 1) * 0.07
+    rgb *= (1 - stain[..., None] * np.array([0.6, 0.9, 1.6], np.float32))
+
+    # Tooth: the paper's surface, lit from the top left, so it reads rough
+    # to the eye rather than just speckled.
+    relief = smooth_noise(h, w, 4, rng) * 0.6 + smooth_noise(h, w, 2, rng) * 0.4 + smooth_noise(h, w, 16, rng) * 0.5
+    lit = np.zeros_like(relief)
+    lit[1:-1, 1:-1] = (relief[:-2, :-2] - relief[2:, 2:])
+    rgb *= (1 + lit * 0.09)[..., None]
 
     # Fibres, drawn at twice the size and brought down, so they are fine and
     # smooth. Mostly tan and grey, some lighter than the pulp, a few red.
@@ -295,6 +308,29 @@ if __name__ == "__main__":
         make(name, torn, 41 + i * 17)
     # The early version, the mage on her bed, printed the same way for the
     # Ideation section: one sheet, wider, so it holds the column.
+    # The process shots and the desk photos (Kai, 2026-12-16).
+    EXTRA = [
+        ("wand", "right", "process/wand.jpg", 1400),
+        ("base", "top", "process/base.jpg", 1300),
+        ("horn", "left", "process/horn.jpg", 1500),
+        ("cloth", "top", "process/cloth.jpg", 1100),
+        ("wicked", "right", "process/wicked.jpg", 1100),
+        ("cute-frog", "left", "process/cute-frog.jpg", 1100),
+        ("desk-3158", "top", "desk/3158.jpg", 900),
+        ("desk-3174", "right", "desk/3174.jpg", 900),
+        ("desk-3175", "left", "desk/3175.jpg", 900),
+        ("desk-3181", "top", "desk/3181.jpg", 900),
+        ("desk-3068", "right", "desk/3068.jpg", 900),
+        ("geometry-nodes", "top", "process/geometry-nodes.jpg", 1500),
+        ("fireflies", "left", "process/fireflies.jpg", 1400),
+    ]
+    for j, (name, torn, src, long) in enumerate(EXTRA):
+        if only and name not in only:
+            continue
+        folder = "desk" if src.startswith("desk") else "process"
+        stem = name.removeprefix("desk-")
+        make(name, torn, 211 + j * 23, src=f"public/pond-mage/{src}",
+             dest=f"public/pond-mage/{folder}/{stem}-paper.webp", long=long)
     if not only or "bed" in only:
         make("bed", "right", 113, src="public/pond-mage/process/bed.jpg",
              dest="public/pond-mage/process/bed-paper.webp", long=1800)
